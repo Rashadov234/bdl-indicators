@@ -7,6 +7,16 @@ import { formatValue } from '../../lib/selectors.js';
 import CityScene from './CityScene.jsx';
 
 /**
+ * Bar colour by how full the bar is, like a loading bar:
+ * red below 45%, orange from 45% to below 65%, green from 65% to 100%.
+ */
+function barLevel(percent) {
+  if (percent < 45) return 'is-low';
+  if (percent < 65) return 'is-mid';
+  return 'is-high';
+}
+
+/**
  * "Snapshot for <year>": the city scene and one card per reading in
  * src/data/config/snapshot-readings.json.
  *
@@ -70,7 +80,7 @@ export default function Snapshot() {
                 <small className="reading-label">{reading.label}</small>
                 <b className="reading-value">{value == null ? 'no data' : formatValue(value, reading)}</b>
                 <span className="reading-bar">
-                  <i style={{ width: `${barPercent}%` }} />
+                  <i className={barLevel(barPercent)} style={{ width: `${barPercent}%` }} />
                 </span>
               </button>
             );

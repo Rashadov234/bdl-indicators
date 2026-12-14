@@ -148,12 +148,23 @@
   margin-top: 5px;
   overflow: hidden;
 }
+/* Fill coloured by how full it is (Snapshot.jsx `barLevel`) */
 .reading-bar i {
   display: block;
   height: 100%;
-  background: var(--accent-bar);
   border-radius: 3px;
-  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.4s;
+}
+.reading-bar i.is-low {
+  background-color: var(--red); /* below 45% */
+}
+.reading-bar i.is-mid {
+  background-color: var(--orange); /* 45% to 65% */
+}
+.reading-bar i.is-high {
+  background-color: var(--green); /* 65% and above */
 }
 
 @media (hover: hover) {
