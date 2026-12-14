@@ -39,11 +39,12 @@
 .chapter-tab.is-active {
   color: #fff;
 }
-/* Navy block that slides under the active tab */
+/* Deep blue block that slides under the active tab */
 .chapter-tab-highlight {
   position: absolute;
   z-index: 0;
-  background: var(--navy);
+  background: var(--accent-gradient-deep);
+  box-shadow: var(--accent-glow);
   border-radius: 12px;
   transition: all 0.45s cubic-bezier(0.6, 0.05, 0.2, 1.2);
 }
@@ -81,7 +82,8 @@
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-deep);
+  box-shadow: var(--accent-glow);
   color: #fff;
   display: grid;
   place-items: center;

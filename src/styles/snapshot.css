@@ -149,7 +149,7 @@
 .reading-bar i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-bar);
   border-radius: 3px;
   transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

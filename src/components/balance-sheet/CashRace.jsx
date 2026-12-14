@@ -21,7 +21,7 @@ export default function CashRace() {
   // Years after the series ends show the last available reading.
   const row = race.rows.find((r) => Number(r[0]) === year) || lastRow;
   const bars = [
-    { label: race.series[CASH_RACE.reservesSeries], value: row[RESERVES], color: 'var(--accent)' },
+    { label: race.series[CASH_RACE.reservesSeries], value: row[RESERVES], color: 'var(--accent-bar)' },
     { label: race.series[CASH_RACE.cashSeries], value: row[CASH], color: 'var(--orange)' },
   ];
   const cashToReserves = row[CASH] / row[RESERVES];

@@ -103,8 +103,9 @@ const Skyline = memo(function Skyline({ layout, litShare }) {
     <svg className="city-layer" viewBox={VIEW_BOX} aria-hidden="true">
       <defs>
         <linearGradient id="sea" x2="0" y2="1">
-          <stop offset="0" stopColor="#6fc0db" />
-          <stop offset="1" stopColor="#2f8fb3" />
+          {/* Sea: the brand blues, light at the quay to deep at the bottom */}
+          <stop offset="0" stopColor="#57b0c6" />
+          <stop offset="1" stopColor="#0a7f9c" />
         </linearGradient>
       </defs>
       {layout.buildings.map((building, i) => (

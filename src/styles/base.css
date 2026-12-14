@@ -6,11 +6,18 @@
 :root {
   color-scheme: only light;
   --navy: #1e3a5f;
+  /* One brand blue, used in monaqasa.org's gradients: */
   --accent: #0c9fc1;
-  --accent-light: #57b0c6; /* end colour of the accent gradient */
-  --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* primary buttons */
-  --accent-ink: #0a7284; /* accent dark enough for text */
+  --accent-light: #57b0c6;
+  --accent-deep: #0a7f9c; /* also the accent for text: dark enough to read on white */
+  --accent-ink: var(--accent-deep);
+  --accent-pale: #bfe6f0;
   --accent-soft: #e8f4f8; /* pale accent for backgrounds and bar tracks */
+  --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* buttons, active pills */
+  --accent-gradient-deep: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%); /* main actions */
+  --accent-bar: linear-gradient(90deg, rgb(12 159 193 / 0.6) 0%, var(--accent) 100%); /* bar fills, solid at the tip */
+  --accent-glow: 0 8px 22px rgb(12 159 193 / 0.3); /* soft blue shadow under main actions */
+  --navy-gradient: linear-gradient(135deg, var(--navy) 0%, var(--navy) 35%, var(--accent-deep) 100%); /* dark panels */
   --page: #fff;
   --tint: #f8fbfc;
   --surface: #fff;
@@ -110,8 +117,13 @@ input[type='range'] {
 }
 .pill.is-active {
   background: var(--accent-gradient);
-  border-color: var(--accent);
+  border-color: transparent;
   color: #fff;
+}
+@media (hover: hover) {
+  .pill.is-active:hover {
+    filter: brightness(1.06);
+  }
 }
 /* Wrapping row of pills */
 .pill-row {
