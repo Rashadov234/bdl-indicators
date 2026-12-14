@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { seriesColor } from '../../constants/settings.js';
 import { formatCompact, formatUsdBillions } from '../../lib/format.js';
 
@@ -25,9 +25,26 @@ function xLabelIndexes(pointCount, width) {
   return indexes;
 }
 
+/** Pixel scales for the chart: x from row index, y from value. */
+function buildScales(rows, visibleSeries, valueOf, { width, height }) {
+  const count = rows.length;
+  const allValues = visibleSeries.flatMap((s) => rows.map((row) => valueOf(row, s)));
+  const low = Math.min(0, ...allValues);
+  let high = Math.max(...allValues);
+  if (high === low) high = low + 1;
+  return {
+    xOf: (i) => PAD.left + (count === 1 ? 0 : i / (count - 1)) * (width - PAD.left - PAD.right),
+    yOf: (value) => PAD.top + (1 - (value - low) / (high - low)) * (height - PAD.top - PAD.bottom),
+    yTicks: Array.from({ length: Y_TICKS + 1 }, (_, k) => low + ((high - low) * k) / Y_TICKS),
+  };
+}
+
 /**
  * Multi-series SVG line chart with grid, axis labels, point markers and a
  * hover tooltip. Lines draw themselves in when `animationKey` changes.
+ *
+ * The grid, labels and lines are built once per data or size change; moving
+ * the pointer only redraws the small hover guide and the tooltip.
  *
  * Props:
  *   rows          – [period, value 0, value 1, ...]
@@ -45,6 +62,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   const [hoverIndex, setHoverIndex] = useState(null);
   const [tipLeft, setTipLeft] = useState(0);
   const lastHoveredRow = useRef(null);
+  const pendingFrame = useRef(0);
 
   // Track the rendered size; the chart is drawn in real pixels.
   useLayoutEffect(() => {
@@ -60,83 +78,24 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
     return () => observer.disconnect();
   }, []);
 
-  // ---- Scales --------------------------------------------------------------
-  const chartWidth = size?.width ?? DEFAULT_SIZE.width;
-  const chartHeight = size?.height ?? DEFAULT_SIZE.height;
+  useEffect(() => () => cancelAnimationFrame(pendingFrame.current), []);
+
+  const { width: chartWidth, height: chartHeight } = size ?? DEFAULT_SIZE;
   const count = rows.length;
-  const allValues = visibleSeries.flatMap((s) => rows.map((row) => valueOf(row, s)));
-  const low = Math.min(0, ...allValues);
-  let high = Math.max(...allValues);
-  if (high === low) high = low + 1;
 
-  const xOf = (i) => PAD.left + (count === 1 ? 0 : i / (count - 1)) * (chartWidth - PAD.left - PAD.right);
-  const yOf = (value) => PAD.top + (1 - (value - low) / (high - low)) * (chartHeight - PAD.top - PAD.bottom);
-  const yTicks = Array.from({ length: Y_TICKS + 1 }, (_, k) => low + ((high - low) * k) / Y_TICKS);
-  const formatAxis = (value) => (inUsd ? `$${formatCompact(value * 1e9)}` : formatCompact(value));
-  const formatTip = (value) => (inUsd ? formatUsdBillions(value) : value.toLocaleString('en'));
+  const scales = useMemo(
+    () => buildScales(rows, visibleSeries, valueOf, { width: chartWidth, height: chartHeight }),
+    [rows, visibleSeries, valueOf, chartWidth, chartHeight],
+  );
+  const { xOf, yOf } = scales;
 
-  // ---- Draw-in animation -----------------------------------------------------
-  // On a new animationKey the lines are "drawn" with a dash offset; on a plain
-  // resize they are shown whole straight away.
-  const lastAnimationKey = useRef(null);
-  useLayoutEffect(() => {
-    if (size == null) return;
-    const lines = svgRef.current.querySelectorAll('.series-line');
-    const replay = lastAnimationKey.current !== animationKey;
-    lastAnimationKey.current = animationKey;
-    lines.forEach((line) => {
-      if (!replay) {
-        line.style.strokeDasharray = '';
-        line.style.strokeDashoffset = '';
-        return;
-      }
-      const length = line.getTotalLength();
-      line.style.transition = 'none';
-      line.style.strokeDasharray = length;
-      line.style.strokeDashoffset = length;
-      line.getBoundingClientRect(); // commit the start state before animating
-      line.style.transition = '';
-      line.style.strokeDashoffset = 0;
-    });
-  }, [animationKey, size]);
-
-  // ---- Hover / touch ---------------------------------------------------------
-  // Mouse: the tooltip follows the pointer and hides when it leaves.
-  // Touch and pen: tap or drag sideways to pick a point; the tooltip stays after lifting.
-  const handlePointerMove = (event) => {
-    const box = svgRef.current.getBoundingClientRect();
-    const x = (event.clientX - box.left) * (chartWidth / box.width);
-    const index = Math.round(((x - PAD.left) / (chartWidth - PAD.left - PAD.right)) * (count - 1));
-    setHoverIndex(Math.max(0, Math.min(count - 1, index)));
-  };
-  const handlePointerLeave = (event) => event.pointerType === 'mouse' && setHoverIndex(null);
-
-  // Keep the tooltip inside the chart once its width is known.
-  useLayoutEffect(() => {
-    if (hoverIndex == null || !tipRef.current) return;
-    const box = svgRef.current.getBoundingClientRect();
-    const pointX = (xOf(hoverIndex) / chartWidth) * box.width;
-    const left = Math.max(0, Math.min(pointX + 12, box.width - tipRef.current.offsetWidth));
-    setTipLeft((previous) => (Math.abs(previous - left) < 0.5 ? previous : left));
-  });
-
-  // The tooltip keeps showing the last hovered row while it fades out.
-  const hoveredRow = hoverIndex == null ? null : rows[Math.min(hoverIndex, count - 1)];
-  if (hoveredRow) lastHoveredRow.current = hoveredRow;
-  const tipRow = hoveredRow ?? lastHoveredRow.current;
-
-  return (
-    <div className="chart-area">
-      <svg
-        className="line-chart"
-        ref={svgRef}
-        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-        onPointerDown={handlePointerMove}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
+  // ---- Static drawing: grid, axis labels, lines, point markers ---------------
+  const staticDrawing = useMemo(() => {
+    const formatAxis = (value) => (inUsd ? `$${formatCompact(value * 1e9)}` : formatCompact(value));
+    return (
+      <>
         {/* Grid and y-axis labels */}
-        {yTicks.map((tick) => (
+        {scales.yTicks.map((tick) => (
           <g key={tick}>
             <line className="grid-line" x1={PAD.left} x2={chartWidth - PAD.right} y1={yOf(tick)} y2={yOf(tick)} />
             <text x={PAD.left - 6} y={yOf(tick) + 4} textAnchor="end">
@@ -147,7 +106,12 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
 
         {/* X-axis labels: first one left-aligned, last one right-aligned */}
         {xLabelIndexes(count, chartWidth).map((i) => (
-          <text key={i} x={xOf(i)} y={chartHeight - 8} textAnchor={i === 0 ? 'start' : i === count - 1 ? 'end' : 'middle'}>
+          <text
+            key={i}
+            x={xOf(i)}
+            y={chartHeight - 8}
+            textAnchor={i === 0 ? 'start' : i === count - 1 ? 'end' : 'middle'}
+          >
             {labelOf(rows[i][0])}
           </text>
         ))}
@@ -177,6 +141,82 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
               />
             )),
           )}
+      </>
+    );
+  }, [scales, rows, visibleSeries, valueOf, labelOf, inUsd, chartWidth, chartHeight, count, xOf, yOf]);
+
+  // ---- Draw-in animation -----------------------------------------------------
+  // On a new animationKey the lines are "drawn" with a dash offset; on a plain
+  // resize they are shown whole straight away.
+  const lastAnimationKey = useRef(null);
+  useLayoutEffect(() => {
+    if (size == null) return;
+    const lines = svgRef.current.querySelectorAll('.series-line');
+    const replay = lastAnimationKey.current !== animationKey;
+    lastAnimationKey.current = animationKey;
+    lines.forEach((line) => {
+      if (!replay) {
+        line.style.strokeDasharray = '';
+        line.style.strokeDashoffset = '';
+        return;
+      }
+      const length = line.getTotalLength();
+      line.style.transition = 'none';
+      line.style.strokeDasharray = length;
+      line.style.strokeDashoffset = length;
+      line.getBoundingClientRect(); // commit the start state before animating
+      line.style.transition = '';
+      line.style.strokeDashoffset = 0;
+    });
+  }, [animationKey, size]);
+
+  // ---- Hover / touch ---------------------------------------------------------
+  // Mouse: the tooltip follows the pointer and hides when it leaves.
+  // Touch and pen: tap or drag sideways to pick a point; the tooltip stays after lifting.
+  // Pointer events can arrive faster than the screen refreshes, so the hovered
+  // point is updated at most once per frame.
+  const handlePointerMove = (event) => {
+    const { clientX } = event;
+    cancelAnimationFrame(pendingFrame.current);
+    pendingFrame.current = requestAnimationFrame(() => {
+      const box = svgRef.current.getBoundingClientRect();
+      const x = (clientX - box.left) * (chartWidth / box.width);
+      const index = Math.round(((x - PAD.left) / (chartWidth - PAD.left - PAD.right)) * (count - 1));
+      setHoverIndex(Math.max(0, Math.min(count - 1, index)));
+    });
+  };
+  const handlePointerLeave = (event) => {
+    if (event.pointerType !== 'mouse') return;
+    cancelAnimationFrame(pendingFrame.current);
+    setHoverIndex(null);
+  };
+
+  // Keep the tooltip inside the chart once its width is known.
+  useLayoutEffect(() => {
+    if (hoverIndex == null || !tipRef.current) return;
+    const box = svgRef.current.getBoundingClientRect();
+    const pointX = (xOf(hoverIndex) / chartWidth) * box.width;
+    const left = Math.max(0, Math.min(pointX + 12, box.width - tipRef.current.offsetWidth));
+    setTipLeft((previous) => (Math.abs(previous - left) < 0.5 ? previous : left));
+  }, [hoverIndex, xOf, chartWidth]);
+
+  // The tooltip keeps showing the last hovered row while it fades out.
+  const hoveredRow = hoverIndex == null ? null : rows[Math.min(hoverIndex, count - 1)];
+  if (hoveredRow) lastHoveredRow.current = hoveredRow;
+  const tipRow = hoveredRow ?? lastHoveredRow.current;
+  const formatTip = (value) => (inUsd ? formatUsdBillions(value) : value.toLocaleString('en'));
+
+  return (
+    <div className="chart-area">
+      <svg
+        className="line-chart"
+        ref={svgRef}
+        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+        onPointerDown={handlePointerMove}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+      >
+        {staticDrawing}
 
         {/* Hover guide */}
         {hoveredRow && (

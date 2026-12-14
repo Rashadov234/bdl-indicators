@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { usePage, useChartOpener } from '../../context/PageContext.jsx';
+import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import DEPOSIT_CONFIG from '../../data/config/deposit-categories.json';
 import { getYearlyVariant, yearlyRange } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions } from '../../lib/currency.js';
@@ -41,7 +41,7 @@ function coinsPerCategory(shares) {
 
 /** "Where the deposits went": a 100-coin waffle of commercial bank deposits. */
 export default function BanksChapter() {
-  const { year, setYear } = usePage();
+  const { year, setYear } = useYear();
   const openChartOnClick = useChartOpener();
   const [highlighted, setHighlighted] = useState(-1); // highlighted category index, -1 for none
   const [popped, setPopped] = useState(-1); // category whose coins just "popped"

@@ -1,6 +1,6 @@
 import { forwardRef, useState } from 'react';
 import { BASELINE_YEAR } from '../../constants/settings.js';
-import { usePage } from '../../context/PageContext.jsx';
+import { usePage, useYear } from '../../context/PageContext.jsx';
 import { formatCompact, percentChange, signed } from '../../lib/format.js';
 import Icon from '../Icon.jsx';
 
@@ -24,7 +24,8 @@ function baselineBadge(value, year, baselineValue) {
  * `tile` is an entry of src/data/config/economy-tiles.json plus { id, byYear, peak, peakYear }.
  */
 const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
-  const { year, openChart } = usePage();
+  const { year } = useYear();
+  const { openChart } = usePage();
   const [ripples, setRipples] = useState([]);
 
   const value = tile.byYear.get(year);

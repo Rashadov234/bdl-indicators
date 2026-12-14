@@ -1,4 +1,4 @@
-import { usePage } from '../../context/PageContext.jsx';
+import { useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions } from '../../lib/format.js';
@@ -14,7 +14,7 @@ const MAX_TILT_DEG = 16;
  * both in dollars at the official rate. The heavier side drops.
  */
 export default function BalanceScale() {
-  const { year } = usePage();
+  const { year } = useYear();
   const row = assetsVsLiabilities.rows.find((r) => Number(r[0]) === year);
 
   const assets = row ? lbpBillionsToUsdBillions(row[1], row[0]) : 0;

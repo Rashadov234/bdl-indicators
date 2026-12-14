@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHAPTERS, FIRST_YEAR, LAST_YEAR } from '../constants/settings.js';
-import { usePage } from '../context/PageContext.jsx';
+import { usePage, useSliderYear, useYear } from '../context/PageContext.jsx';
 import { CHAPTER_BAR_ID, scrollToChapterBar } from '../lib/scroll.js';
 
 const PLAY_ICON = 'M7 4l13 8-13 8z';
@@ -8,7 +8,9 @@ const PAUSE_ICON = 'M6 4h4v16H6zm8 0h4v16h-4z';
 
 /** Sticky bar: chapter tabs (with a sliding navy highlight) and the year slider. */
 export default function ChapterBar() {
-  const { chapter, goToChapter, year, setYear, isPlaying, togglePlay } = usePage();
+  const { chapter, goToChapter } = usePage();
+  const { setYear, isPlaying, togglePlay } = useYear();
+  const year = useSliderYear(); // follows the slider instantly, ahead of the visuals
   const tabListRef = useRef(null);
   const tabRefs = useRef({});
   const [highlight, setHighlight] = useState({});

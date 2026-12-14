@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { usePage } from '../../context/PageContext.jsx';
+import { useYear } from '../../context/PageContext.jsx';
 import { BASELINE_YEAR } from '../../constants/settings.js';
 import ECONOMY_TILES from '../../data/config/economy-tiles.json';
 import { getYearlySeries } from '../../data/indicators.js';
@@ -22,7 +22,7 @@ function useTilesWithData() {
 }
 
 export default function EconomyChapter() {
-  const { year } = usePage();
+  const { year } = useYear();
   const tiles = useTilesWithData();
   const [isRanked, setIsRanked] = useState(false);
   // The order is fixed at the moment the button is pressed, like a snapshot.

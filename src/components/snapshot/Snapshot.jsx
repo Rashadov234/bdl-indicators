@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { usePage, useChartOpener } from '../../context/PageContext.jsx';
+import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import READINGS from '../../data/config/snapshot-readings.json';
 import { getYearlySeries } from '../../data/indicators.js';
 import { numberWord } from '../../lib/format.js';
@@ -15,7 +15,7 @@ import CityScene from './CityScene.jsx';
  * `"bar": "value"`, the value itself capped at 100% (BDL assets ÷ liabilities).
  */
 export default function Snapshot() {
-  const { year } = usePage();
+  const { year } = useYear();
   const openChartOnClick = useChartOpener();
 
   const seriesByKey = useMemo(

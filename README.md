@@ -46,7 +46,17 @@ AllIndicators      index of every indicator
 ChartModal         chart pop-up, opened from almost anything clickable
 ```
 
-`src/context/PageContext.jsx` holds that shared state: the year, the year player, the active chapter (mirrored in the URL hash, e.g. `#banks`), and the chart pop-up. Components read it with `usePage()`. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
+`src/context/PageContext.jsx` holds that shared state: the year, the year player, the active chapter (mirrored in the URL hash, e.g. `#banks`), and the chart pop-up. Components read it through three hooks:
+
+| Hook | Gives | Use it for |
+| --- | --- | --- |
+| `useYear()` | `{ year, setYear, isPlaying, togglePlay }` | Anything drawn for the chosen year |
+| `useSliderYear()` | the year exactly as the slider shows it | Only the slider and its label |
+| `usePage()` | `{ chapter, goToChapter, chart, openChart, closeChart, … }` | Chapter tabs and the chart pop-up |
+
+The state is split this way so that dragging the year doesn't re-render components that only care about the chapter or the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
+
+Only the active chapter is rendered. Switching chapters therefore resets a chapter's local state, such as the fuel picked in the fuel pump.
 
 Data flows one way:
 
@@ -70,7 +80,9 @@ src/
     Hero.jsx                  Title banner; computes the headline figures from JSON
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
-      CityScene.jsx           SVG city: lit windows, planes, ships and cranes follow the data
+      CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
+                              The skyline is static SVG; each moving piece is its own small element
+                              animated with CSS transforms (GPU-run), paused while off screen.
     ChapterBar.jsx            Sticky chapter tabs, year slider and play button
     ChapterSection.jsx        Wrapper that shows one chapter at a time and animates it in
     economy/

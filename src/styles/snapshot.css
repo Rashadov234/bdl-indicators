@@ -33,10 +33,36 @@
   margin-bottom: 12px;
   box-shadow: var(--shadow);
 }
+/* The scene is always 4:1, matching the 1200 × 300 drawing, so every piece
+   can be placed with percentages (CityScene.jsx `placeAt`). */
 .city-scene {
+  position: relative;
+  aspect-ratio: 1200 / 300;
+}
+.city-layer,
+.plane-flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plane-flight svg,
+.crane-load,
+.ship-bob {
+  position: absolute;
+}
+.crane-load svg,
+.ship-bob svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+}
+.city-scene svg {
+  overflow: visible;
+}
+/* Off screen: stop the planes, ships and cranes so they cost nothing */
+.city-scene.is-paused * {
+  animation-play-state: paused;
 }
 .city-window {
   transition: fill 0.5s; /* lit / unlit */
@@ -44,33 +70,38 @@
 .city-item {
   transition: opacity 0.8s; /* planes, ships and cranes fade in and out */
 }
+
+/* The moving pieces only animate `transform`, which the browser runs on the
+   GPU. Percentages are of each element's own box. */
 .plane-flight {
-  animation: fly var(--flight-duration) linear infinite;
-  animation-delay: var(--animation-delay);
+  animation: fly linear infinite; /* duration and delay set per plane */
+  will-change: transform;
 }
 @keyframes fly {
+  /* from 80 units left of the scene to 80 units past its right edge, climbing 30 */
   from {
-    transform: translate(-80px, var(--flight-y));
+    transform: translate(-6.667%, 0);
   }
   to {
-    transform: translate(1280px, calc(var(--flight-y) - 30px));
+    transform: translate(106.667%, -10%);
   }
 }
 .ship-bob {
   animation: bob 3s ease-in-out infinite;
-  animation-delay: var(--animation-delay);
+  will-change: transform;
 }
 @keyframes bob {
   50% {
-    transform: translateY(-2px) rotate(-1deg);
+    transform: translateY(-3.7%) rotate(-1deg); /* 2 units of the ship's 54-unit drawing */
   }
 }
-.crane-trolley {
+.crane-load {
   animation: trolley 7s ease-in-out infinite;
+  will-change: transform;
 }
 @keyframes trolley {
   50% {
-    transform: translateX(22px);
+    transform: translateX(275%); /* 22 units along the arm (the load is 8 units wide) */
   }
 }
 

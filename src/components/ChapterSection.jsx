@@ -6,7 +6,9 @@ const chapterOrder = CHAPTERS.map((chapter) => chapter.id);
 
 /**
  * Wrapper for one chapter. Only the active chapter is shown; it slides in from
- * the right, or from the left when moving back to an earlier tab.
+ * the right, or from the left when moving back to an earlier tab. The content
+ * of hidden chapters is not rendered at all, so year changes don't spend time
+ * on chapters nobody can see.
  */
 export default function ChapterSection({ id, children }) {
   const { chapter, previousChapter, chapterVisit } = usePage();
@@ -29,7 +31,7 @@ export default function ChapterSection({ id, children }) {
       ref={sectionRef}
       className={`chapter${isActive ? ' is-active' : ''}${comesFromLeft ? ' from-left' : ''}`}
     >
-      {children}
+      {isActive && children}
     </section>
   );
 }

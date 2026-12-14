@@ -1,20 +1,32 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settings.js';
 
-/**
- * Page-wide state shared by every section:
- *   year            – the year chosen with the slider (drives every visual)
- *   setYear         – jump to a year (stops nothing; the player keeps going)
- *   isPlaying       – whether the play button is stepping through the years
- *   togglePlay      – start / stop stepping one year every 900 ms
- *   chapter         – active chapter id (from settings.json "chapters")
- *   previousChapter – chapter before the last switch (sets the slide direction)
- *   chapterVisit    – increases on every switch, replays the entrance animation
- *   goToChapter     – switch chapter (and mirror it in the URL hash)
- *   chart           – the chart pop-up request, or null when closed
- *   openChart       – open an indicator's chart, zooming out from the click point
- *   closeChart      – close the pop-up
+/*
+ * Page-wide state, split into three contexts so that a change only re-renders
+ * the components that use it:
+ *
+ *   useYear()          – { year, setYear, isPlaying, togglePlay }
+ *       year        the chosen year that every visual follows. It is a
+ *                   *deferred* copy of the slider: while the user drags,
+ *                   React may skip intermediate years to keep the slider smooth.
+ *       setYear     jump to a year (the player keeps going)
+ *       isPlaying   whether the play button is stepping through the years
+ *       togglePlay  start / stop stepping one year every 900 ms
+ *
+ *   useSliderYear()    – the year the slider shows, updated instantly
+ *
+ *   usePage()          – { chapter, previousChapter, chapterVisit, goToChapter,
+ *                          chart, openChart, closeChart }
+ *       chapter         active chapter id (from settings.json "chapters")
+ *       previousChapter chapter before the last switch (sets the slide direction)
+ *       chapterVisit    increases on every switch, replays the entrance animation
+ *       goToChapter     switch chapter (and mirror it in the URL hash)
+ *       chart           the chart pop-up request, or null when closed
+ *       openChart       open an indicator's chart, zooming out from the click point
+ *       closeChart      close the pop-up
  */
+const YearContext = createContext(null);
+const SliderYearContext = createContext(null);
 const PageContext = createContext(null);
 
 const PLAY_STEP_MS = 900;
@@ -28,13 +40,10 @@ function chapterFromHash() {
 }
 
 export function PageProvider({ children }) {
-  const [year, setYear] = useState(START_YEAR);
+  // ---- Year and year player ------------------------------------------------
+  const [sliderYear, setYear] = useState(START_YEAR);
+  const year = useDeferredValue(sliderYear);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [chapter, setChapter] = useState(chapterFromHash);
-  const [previousChapter, setPreviousChapter] = useState(null);
-  const [chart, setChart] = useState(null);
-
-  // ---- Year player -------------------------------------------------------
   const timerRef = useRef(null);
 
   const stopPlaying = useCallback(() => {
@@ -64,6 +73,8 @@ export function PageProvider({ children }) {
   useEffect(() => () => clearInterval(timerRef.current), []);
 
   // ---- Chapters ------------------------------------------------------------
+  const [chapter, setChapter] = useState(chapterFromHash);
+  const [previousChapter, setPreviousChapter] = useState(null);
   // Counts every chapter switch, so re-selecting the same tab replays its entrance.
   const [chapterVisit, setChapterVisit] = useState(0);
   const chapterRef = useRef(chapter);
@@ -86,6 +97,8 @@ export function PageProvider({ children }) {
   }, [goToChapter]);
 
   // ---- Chart pop-up ------------------------------------------------------
+  const [chart, setChart] = useState(null);
+
   /**
    * @param id        indicator id
    * @param origin    {x, y} viewport point the pop-up grows out of
@@ -97,28 +110,34 @@ export function PageProvider({ children }) {
 
   const closeChart = useCallback(() => setChart(null), []);
 
-  const value = {
-    year,
-    setYear,
-    isPlaying,
-    togglePlay,
-    chapter,
-    previousChapter,
-    chapterVisit,
-    goToChapter,
-    chart,
-    openChart,
-    closeChart,
-  };
+  // ---- Context values (stable unless their own state changes) --------------
+  const yearValue = useMemo(
+    () => ({ year, setYear, isPlaying, togglePlay }),
+    [year, isPlaying, togglePlay],
+  );
+  const pageValue = useMemo(
+    () => ({ chapter, previousChapter, chapterVisit, goToChapter, chart, openChart, closeChart }),
+    [chapter, previousChapter, chapterVisit, goToChapter, chart, openChart, closeChart],
+  );
 
-  return <PageContext.Provider value={value}>{children}</PageContext.Provider>;
+  return (
+    <PageContext.Provider value={pageValue}>
+      <YearContext.Provider value={yearValue}>
+        <SliderYearContext.Provider value={sliderYear}>{children}</SliderYearContext.Provider>
+      </YearContext.Provider>
+    </PageContext.Provider>
+  );
 }
 
-export function usePage() {
-  const context = useContext(PageContext);
-  if (!context) throw new Error('usePage must be used inside <PageProvider>');
-  return context;
+function useRequiredContext(context, hookName) {
+  const value = useContext(context);
+  if (value == null) throw new Error(`${hookName} must be used inside <PageProvider>`);
+  return value;
 }
+
+export const useYear = () => useRequiredContext(YearContext, 'useYear');
+export const useSliderYear = () => useRequiredContext(SliderYearContext, 'useSliderYear');
+export const usePage = () => useRequiredContext(PageContext, 'usePage');
 
 /** Click handler helper: opens a chart from the clicked element's pointer position. */
 export function useChartOpener() {

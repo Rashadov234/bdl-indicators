@@ -1,5 +1,5 @@
 import { BASELINE_YEAR } from '../../constants/settings.js';
-import { usePage } from '../../context/PageContext.jsx';
+import { useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
@@ -16,7 +16,7 @@ const lastYear = goldByYear[goldByYear.length - 1].year;
 
 /** Gold ingot, the value for the chosen year and a clickable bar per year. */
 export default function GoldBars() {
-  const { year, setYear } = usePage();
+  const { year, setYear } = useYear();
   const current = goldByYear.find((g) => g.year === year);
 
   return (

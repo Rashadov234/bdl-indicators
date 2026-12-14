@@ -1,4 +1,4 @@
-import { usePage, useChartOpener } from '../../context/PageContext.jsx';
+import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import CASH_RACE from '../../data/config/cash-race.json';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { formatCompact } from '../../lib/format.js';
@@ -15,7 +15,7 @@ const crossoverRow = race.rows.find((row) => row[CASH] > row[RESERVES]);
 
 /** Two bars: BDL's foreign-currency holdings vs. lira cash outside BDL. */
 export default function CashRace() {
-  const { year } = usePage();
+  const { year } = useYear();
   const openChartOnClick = useChartOpener();
 
   // Years after the series ends show the last available reading.
