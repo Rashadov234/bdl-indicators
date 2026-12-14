@@ -151,7 +151,6 @@ Run `npm run check-data` after any edit. It names the file and row of any mistak
   "title": "Gold",
   "section": "balance-sheet",
   "usdConvertible": true,
-  "source": { "name": "Gherbal", "url": "https://elgherbal.org/en/bdl-indicators/gold" },
   "variants": [
     {
       "granularity": "year",
@@ -181,7 +180,6 @@ Run `npm run check-data` after any edit. It names the file and row of any mistak
 | `title` | Name shown on the page. |
 | `section` | A section `id` from `sections.json`. |
 | `usdConvertible` | `true` shows an "In US dollars" button on its chart (only for amounts in **billions of lira**). |
-| `source` | Where the figures come from; the chart links to `url` as "View on `name`". |
 | `variants` | One entry per view of the data. A `year` variant is required; one `month` or `week` variant is optional. |
 | `granularity` | `"year"`, `"month"` or `"week"`. Decides the chart's Yearly / Monthly / Weekly button. |
 | `unit` | Unit shown in the chart stats, e.g. `"billion LBP"`, `"tons"`. |

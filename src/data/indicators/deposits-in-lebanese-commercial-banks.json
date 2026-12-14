@@ -3,7 +3,6 @@
   "title": "Deposits in Lebanese Commercial Banks",
   "section": "banks",
   "usdConvertible": true,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/deposits-in-lebanese-commercial-banks"},
   "variants": [
     {
       "granularity": "year",

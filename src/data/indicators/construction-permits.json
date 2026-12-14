@@ -3,7 +3,6 @@
   "title": "Construction Permits",
   "section": "main",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/construction-permits"},
   "variants": [
     {
       "granularity": "year",

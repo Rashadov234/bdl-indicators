@@ -211,9 +211,6 @@
   font-size: 20px;
   font-weight: 900;
 }
-.chart-panel .note a {
-  color: var(--accent-ink);
-}
 
 /* Tablets: a little less padding around the pop-up. */
 @media (max-width: 900px) {

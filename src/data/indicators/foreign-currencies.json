@@ -3,7 +3,6 @@
   "title": "Foreign Currencies",
   "section": "balance-sheet",
   "usdConvertible": true,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/foreign-currencies"},
   "variants": [
     {
       "granularity": "year",

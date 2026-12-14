@@ -3,7 +3,6 @@
   "title": "Settled Cheques in Lebanese Pounds",
   "section": "main",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/settled-cheques-in-lebanese-pounds"},
   "variants": [
     {
       "granularity": "year",

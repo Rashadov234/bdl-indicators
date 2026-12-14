@@ -3,7 +3,6 @@
   "title": "Electricity Production",
   "section": "main",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/electricity-production"},
   "variants": [
     {
       "granularity": "year",

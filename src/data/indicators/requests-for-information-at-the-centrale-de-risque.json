@@ -3,7 +3,6 @@
   "title": "Requests for Information at the Centrale de Risque",
   "section": "main",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/requests-for-information-at-the-centrale-de-risque"},
   "variants": [
     {
       "granularity": "year",

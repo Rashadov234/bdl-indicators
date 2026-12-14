@@ -201,14 +201,13 @@ export default function ChartModal() {
           inUsd={inUsd}
         />
 
-        <p className="note">
-          {inUsd && `Dollar values divide lira by the official rate in force (${describeRates()}). `}
-          {canShowUsd &&
-            !inUsd &&
-            variant.unit.includes('LBP') &&
-            `Lira values jump in ${rateChangeMonths().join(' and ')} when BDL revalued at new official rates — try “In US dollars”. `}
-          {indicator.source && <a href={indicator.source.url}>View on {indicator.source.name}</a>}
-        </p>
+        {canShowUsd && (
+          <p className="note">
+            {inUsd
+              ? `Dollar values divide lira by the official rate in force (${describeRates()}).`
+              : `Lira values jump in ${rateChangeMonths().join(' and ')} when BDL revalued at new official rates — try “In US dollars”.`}
+          </p>
+        )}
       </div>
     </div>
   );

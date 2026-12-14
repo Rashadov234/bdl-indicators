@@ -3,7 +3,6 @@
   "title": "Assets",
   "section": "balance-sheet",
   "usdConvertible": true,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/assets"},
   "variants": [
     {
       "granularity": "year",

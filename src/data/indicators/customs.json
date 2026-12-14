@@ -3,7 +3,6 @@
   "title": "Customs",
   "section": "main",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/customs"},
   "variants": [
     {
       "granularity": "year",

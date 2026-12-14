@@ -3,7 +3,6 @@
   "title": "Deposits",
   "section": "balance-sheet",
   "usdConvertible": true,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/deposits"},
   "variants": [
     {
       "granularity": "year",

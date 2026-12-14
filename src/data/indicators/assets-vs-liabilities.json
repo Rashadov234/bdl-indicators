@@ -3,7 +3,6 @@
   "title": "Assets Vs. Liabilities",
   "section": "balance-sheet",
   "usdConvertible": true,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/assets-vs-liabilities"},
   "variants": [
     {
       "granularity": "year",

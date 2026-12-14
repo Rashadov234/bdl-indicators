@@ -3,7 +3,6 @@
   "title": "Currency in Circulation Outside BDL",
   "section": "balance-sheet",
   "usdConvertible": false,
-  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/currency-in-circulation-outside-bdl"},
   "variants": [
     {
       "granularity": "year",
