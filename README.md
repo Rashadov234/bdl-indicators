@@ -1,0 +1,377 @@
+# BDL indicators, reimagined
+
+An interactive, animated page for the 21 Banque du Liban (BDL) indicators published on the
+[Gherbal open data portal](https://elgherbal.org/en/bdl-indicators). It's built with React and Vite and has no backend: every figure lives in JSON files in [`src/data/`](src/data/) and is bundled into the page at build time.
+
+- [Run it](#run-it)
+- [How the page works](#how-the-page-works)
+- [Code structure](#code-structure)
+- [The JSON data files](#the-json-data-files)
+- [Common tasks](#common-tasks)
+- [Conventions](#conventions)
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address Vite prints (usually http://localhost:5173).
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serves the production build locally |
+| `npm run check-data` | Checks every JSON file in `src/data/` for mistakes (no `npm install` needed) |
+
+**Deploying (Vercel).** Import the repository in Vercel; it detects Vite (build command `npm run build`, output folder `dist`). No environment variables are needed. Each push rebuilds the site, so data edits go live when they are pushed.
+
+## How the page works
+
+The page is one React app. One piece of shared state drives everything: **the chosen year**.
+
+```
+Hero               title + three headline figures (one per chapter)
+Snapshot           city scene + reading cards for the chosen year
+ChapterBar         sticky tabs + year slider + play button   ← changes the year
+Chapters (one shown at a time)
+  Real economy       ten pictogram tiles + "At the pump" fuel card
+  Bank deposits      100-coin waffle of deposits
+  BDL balance sheet  balance scale, cash race, gold bars, list of lines
+AllIndicators      index of every indicator
+ChartModal         chart pop-up, opened from almost anything clickable
+```
+
+`src/context/PageContext.jsx` holds that shared state: the year, the year player, the active chapter (mirrored in the URL hash, e.g. `#banks`), and the chart pop-up. Components read it with `usePage()`. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
+
+Data flows one way:
+
+```
+src/data/*.json ──► src/data/indicators.js (loader + lookups) ──► components
+                    src/lib/selectors.js   (reads numbers from rows as the config says)
+                    src/lib/currency.js    (lira → dollars, using exchange-rates.json)
+```
+
+## Code structure
+
+```
+index.html                    HTML shell; loads the Cairo font and src/main.jsx
+scripts/validate-data.mjs     The `npm run check-data` checker
+src/
+  main.jsx                    Entry point: mounts <App /> and loads the styles
+  App.jsx                     Page layout, top to bottom
+  context/PageContext.jsx     Shared state (year, player, chapter, chart pop-up)
+
+  components/
+    Hero.jsx                  Title banner; computes the headline figures from JSON
+    snapshot/
+      Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
+      CityScene.jsx           SVG city: lit windows, planes, ships and cranes follow the data
+    ChapterBar.jsx            Sticky chapter tabs, year slider and play button
+    ChapterSection.jsx        Wrapper that shows one chapter at a time and animates it in
+    economy/
+      EconomyChapter.jsx      The pictogram tiles and "rank by distance from peak"
+      IndicatorTile.jsx       One tile: ten icons, value, "vs 2018" badge, click ripple
+      FuelPump.jsx            Rolling price display, weekly-notice slider, year-end bars
+    banks/
+      BanksChapter.jsx        100-coin waffle, totals and the category legend
+    balance-sheet/
+      BalanceSheetChapter.jsx Chapter layout and the list of balance-sheet lines
+      BalanceScale.jsx        Assets vs liabilities scale that tips with the data
+      CashRace.jsx            Lira cash vs BDL's foreign currency bars
+      GoldBars.jsx            BDL's gold in dollars, one bar per year
+    AllIndicators.jsx         Index of every indicator, grouped by section
+    chart/
+      ChartModal.jsx          Chart pop-up: yearly/monthly/weekly, year menu, dollars, legend, stats
+      LineChart.jsx           SVG line chart with tooltip (mouse hover, or tap/drag on touch)
+    Icon.jsx                  One pictogram icon
+    GrowBar.jsx               Bar fill that grows from 0 when it appears
+
+  data/                       All figures and settings, as JSON (see below)
+    indicators.js             Loads the JSON and exposes lookup helpers
+
+  lib/
+    selectors.js              selectValue / formatValue: read config "value" selectors
+    currency.js               Official lira/dollar rates, conversion, rate sentences
+    format.js                 Number formatting (15.2K, $96.9bn, +12, "six")
+    cityLayout.js             Fixed (seeded) layout of the city scene drawing
+    scroll.js                 Scrolling to the chapter bar
+
+  constants/
+    settings.js               Values from settings.json, plus the computed year-slider range
+    icons.js                  SVG paths of the pictogram icons
+
+  styles/                     One CSS file per part of the page, imported by styles/index.css
+```
+
+### Data helpers (`src/data/indicators.js`)
+
+| Export | Returns |
+| --- | --- |
+| `INDICATORS` | Every indicator, in `sections.json` order |
+| `INDICATORS_BY_ID[id]` | One indicator |
+| `SECTIONS` | `[{ id, label }]` from `sections.json` |
+| `indicatorsInSection(sectionId)` | Indicators of one section |
+| `getYearlyVariant(id)` | The indicator's yearly `{ granularity, unit, series, rows }` |
+| `getDetailedVariant(id)` | Its monthly or weekly variant (undefined if it has none) |
+| `getYearlySeries(id, selector)` | `{ byYear: Map(year → value), peak }`, with values read by a selector |
+| `yearlyRange(id)` | `{ first, last }` year of its yearly rows |
+| `yearSpan()` | `{ first, last }` year across all data |
+
+## The JSON data files
+
+Everything the page shows is in [`src/data/`](src/data/):
+
+```
+src/data/
+  indicators/<id>.json            one file per indicator: metadata + all its figures
+  sections.json                   sections, and the order of indicators in each
+  exchange-rates.json             BDL official lira/dollar rate history
+  settings.json                   page settings (years, colours, chapter tabs)
+  config/
+    headline-figures.json         the three figures in the hero
+    snapshot-readings.json        the cards under the city scene
+    economy-tiles.json            the pictogram tiles of "Real economy"
+    deposit-categories.json       the coin categories of "Bank deposits"
+    fuel-pump.json                the "At the pump" card
+    cash-race.json                the "Lira cash vs. BDL's foreign currency" card
+```
+
+Run `npm run check-data` after any edit. It names the file and row of any mistake: a wrong number of values, a badly written date, dates out of order, an unknown indicator id, a series number that doesn't exist, and so on.
+
+### `indicators/<id>.json`: one indicator
+
+```json
+{
+  "id": "gold",
+  "title": "Gold",
+  "section": "balance-sheet",
+  "usdConvertible": true,
+  "source": { "name": "Gherbal", "url": "https://elgherbal.org/en/bdl-indicators/gold" },
+  "variants": [
+    {
+      "granularity": "year",
+      "unit": "billion LBP",
+      "series": ["Gold"],
+      "rows": [
+        ["2024", 2157140.5],
+        ["2025", 3147801.6]
+      ]
+    },
+    {
+      "granularity": "month",
+      "unit": "billion LBP",
+      "series": ["Gold"],
+      "rows": [
+        ["2025-08", 2816832.9],
+        ["2025-09", 3147801.6]
+      ]
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Slug of the indicator. **Must equal the file name** (without `.json`). Used in URLs and config files. |
+| `title` | Name shown on the page. |
+| `section` | A section `id` from `sections.json`. |
+| `usdConvertible` | `true` shows an "In US dollars" button on its chart (only for amounts in **billions of lira**). |
+| `source` | Where the figures come from; the chart links to `url` as "View on `name`". |
+| `variants` | One entry per view of the data. A `year` variant is required; one `month` or `week` variant is optional. |
+| `granularity` | `"year"`, `"month"` or `"week"`. Decides the chart's Yearly / Monthly / Weekly button. |
+| `unit` | Unit shown in the chart stats, e.g. `"billion LBP"`, `"tons"`. |
+| `series` | Names of the data columns, in order. Most indicators have one; some have several (deposits have five). |
+| `rows` | The figures: each row is `[period, value of series 0, value of series 1, ...]`. |
+
+Rules for `rows`:
+
+- The period is written `"2025"` for years, `"2025-09"` for months and `"2025-09-14"` for weekly notices.
+- Each row has exactly one number per series, in the order of `series`.
+- Rows are in date order, oldest first. Weekly dates may repeat, because a price notice can be reissued the same day.
+- Values are kept exactly as BDL published them. Some months read `0` where the source left the figure blank.
+
+Throughout the code, **series `i` is `row[i + 1]`**, because `row[0]` is the period.
+
+### `sections.json`: sections and their order
+
+```json
+[
+  { "id": "main", "label": "Main indicators", "indicators": ["settled-cheques-in-foreign-currencies", "..."] },
+  { "id": "banks", "label": "Commercial banks", "indicators": ["deposits-in-lebanese-commercial-banks"] },
+  { "id": "balance-sheet", "label": "BDL balance sheets", "indicators": ["gold", "..."] }
+]
+```
+
+The order here is the order of the "All indicators" list and of the balance-sheet chips. Every indicator file must be listed in exactly one section, the same one as its `section` field.
+
+### `exchange-rates.json`: official lira/dollar rates
+
+```json
+[
+  { "from": "1997-01", "rate": 1507.5 },
+  { "from": "2023-02", "rate": 15000 },
+  { "from": "2024-01", "rate": 89500 }
+]
+```
+
+Each rate applies from its `from` month until the next entry. Every dollar figure on the page is lira ÷ the rate in force at that period (a yearly figure uses December's rate). The page's sentences about rates ("1,507.5 LBP/$ until January 2023, …") are generated from this file.
+
+### `settings.json`: page settings
+
+```json
+{
+  "startYear": 2018,
+  "baselineYear": 2018,
+  "firstYear": "auto",
+  "lastYear": "auto",
+  "seriesColors": ["#0c9fc1", "#7b1fa2", "#e65100", "#1b8a4e", "#1e3a5f", "#c62828"],
+  "chapters": [
+    { "id": "economy", "label": "Real economy" },
+    { "id": "banks", "label": "Bank deposits" },
+    { "id": "balance-sheet", "label": "BDL balance sheet" }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `startYear` | Year the page opens on. |
+| `baselineYear` | Year the "+12% vs 2018" badges compare with. |
+| `firstYear`, `lastYear` | Range of the year slider. `"auto"` = the years covered by the snapshot readings' yearly data, so adding a year there extends the slider. A number fixes it. |
+| `seriesColors` | Line colours in charts, in series order. |
+| `chapters` | Chapter tabs. `id` is also the URL hash (`#banks`); the three ids match the chapter components, so only `label` should be changed. |
+
+### Value selectors (used by the config files)
+
+The config files say which number to read from an indicator's rows with a `value` selector. Series are numbered from 0, in `series` order.
+
+| Selector | Reads |
+| --- | --- |
+| `{ "series": 0 }` | Series 0 (also used when `value` is left out) |
+| `{ "sum": [0, 1, 2] }` | The sum of series 0, 1 and 2 |
+| `{ "ratio": [0, 1] }` | Series 0 ÷ series 1 |
+| `..., "toUsd": true` | The result converted from billions of lira to billions of dollars |
+
+The code that applies them is `selectValue()` in `src/lib/selectors.js`.
+
+### `config/headline-figures.json`: the hero figures
+
+```json
+{
+  "chapter": "banks",
+  "label": "Bank deposits",
+  "indicator": "deposits-in-lebanese-commercial-banks",
+  "kind": "change",
+  "value": { "series": 4, "toUsd": true },
+  "from": "first",
+  "to": "latest",
+  "caption": "deposits in dollars, {from} → {to}"
+}
+```
+
+- `chapter`: the chapter opened when the figure is clicked.
+- `kind: "change"`: shows the % change of `value` between years `from` and `to`.
+- `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
+- Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.
+- `caption` can use `{from}`, `{to}` and `{year}`; they are replaced by the actual years.
+
+### `config/snapshot-readings.json`: cards under the city
+
+```json
+{
+  "key": "electricity",
+  "label": "Lights · electricity",
+  "indicator": "electricity-production",
+  "value": { "series": 0 },
+  "format": "compact",
+  "suffix": " m kWh",
+  "drives": "lights"
+}
+```
+
+- `key`: unique name of the card.
+- `format`: `"compact"` (15.2K, 8.8M), `"usd"` ($96.9bn) or `"percent"` (a ratio shown as 85%).
+- `suffix`: text added after the value.
+- `drives` (optional): the city element this reading moves: `"lights"`, `"planes"`, `"ships"` or `"cranes"`. Each element shows the reading's share of its all-time peak.
+- `"bar": "value"` (optional): the card's bar shows the value itself (capped at 100%) instead of its share of the peak. It's used for assets ÷ liabilities.
+
+These readings also decide the year slider's range when `settings.json` says `"auto"`.
+
+### `config/economy-tiles.json`: pictogram tiles
+
+```json
+{
+  "indicator": "customs",
+  "label": "Customs: imports",
+  "icon": "box",
+  "unit": "m LBP",
+  "value": { "series": 0 },
+  "note": "nominal lira, inflated after 2022"
+}
+```
+
+- `icon`: a key of `src/constants/icons.js` (`bulb`, `plane`, `ship`, `bag`, `crane`, `barrel`, `cheque`, `search`, `box`).
+- `value` (optional): selector; defaults to series 0.
+- `note` (optional): extra text after "Peak … in …".
+
+The chapter title ("Ten gauges…") follows the number of tiles.
+
+### `config/deposit-categories.json`: the 100-coin waffle
+
+```json
+{
+  "indicator": "deposits-in-lebanese-commercial-banks",
+  "totalSeries": 4,
+  "categories": [
+    { "series": 3, "color": "#0c9fc1", "foreignCurrency": true },
+    { "series": 1, "color": "#1e3a5f", "foreignCurrency": true },
+    { "series": 2, "color": "#e65100", "foreignCurrency": false },
+    { "series": 0, "color": "#7b1fa2", "foreignCurrency": false }
+  ]
+}
+```
+
+Coins are split between `categories` by their share of `totalSeries`, filled in the order listed. `foreignCurrency` categories add up to the "% held in foreign currency" figure.
+
+### `config/fuel-pump.json` and `config/cash-race.json`
+
+```json
+{ "indicator": "octane-gas-diesel-prices", "defaultSeries": 1 }
+```
+
+The fuel card uses the indicator's weekly variant for the slider and its yearly variant for the year-end bars. `defaultSeries` is the fuel selected when the page opens.
+
+```json
+{ "indicator": "foreign-currencies-in-bdl-vs-lbp-in-circulation-outside-bdl", "cashSeries": 0, "reservesSeries": 1 }
+```
+
+The cash-race card compares the two series. The "In 2020 … overtook" sentence is computed: it names the first year cash exceeds reserves.
+
+## Common tasks
+
+**Add a new month or weekly notice.** In `src/data/indicators/<id>.json`, append a row to the `month` or `week` variant's `rows`, with one number per series. Run `npm run check-data`.
+
+**Add a new year.** Append a row to the `year` variant's `rows`. The slider, the `"latest"` headline figures and every year range in the text update by themselves.
+
+**Add a new indicator.**
+1. Copy a file in `src/data/indicators/`, rename it to the new id, set `id` to the same id, and fill in the rest.
+2. Add the id to its section's `indicators` list in `sections.json`.
+3. Run `npm run check-data`.
+
+It then appears in "All indicators" with its own chart. To also show it as a tile or a snapshot card, add an entry to `economy-tiles.json` or `snapshot-readings.json`.
+
+**Change the official exchange rate.** Append `{ "from": "YYYY-MM", "rate": 123456 }` to `exchange-rates.json`.
+
+**Change colours or fonts.** Colours are CSS variables at the top of `src/styles/base.css`; chart line colours are in `settings.json`.
+
+## Conventions
+
+- **Styles.** One CSS file per part of the page (`src/styles/`), with descriptive class names (`.reading-card`, `.year-end-row`). State is shown with `is-` classes: `is-active`, `is-current`, `is-off`, `is-visible`, `is-popped`. The breakpoints are 900px (tablet) and 600–640px (phone); hover effects sit inside `@media (hover: hover)`, so they don't stick on touch screens.
+- **No hard-coded figures.** Years, counts and values shown in text are computed from the JSON; prose stays in the components.
+- **Rows.** Series `i` is `row[i + 1]`; `row[0]` is the period.
+- **Not data.** The city-scene geometry (`src/lib/cityLayout.js`) and the icon shapes (`src/constants/icons.js`) are drawings, so they stay in code. A few components are built around one specific indicator (gold bars: `gold`; balance scale: `assets-vs-liabilities`).

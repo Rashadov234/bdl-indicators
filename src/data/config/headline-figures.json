@@ -1,0 +1,32 @@
+[
+  {
+    "chapter": "economy",
+    "label": "Real economy",
+    "indicator": "electricity-production",
+    "kind": "change",
+    "value": { "series": 0 },
+    "from": 2018,
+    "to": 2022,
+    "caption": "electricity, {from} → {to}"
+  },
+  {
+    "chapter": "banks",
+    "label": "Bank deposits",
+    "indicator": "deposits-in-lebanese-commercial-banks",
+    "kind": "change",
+    "value": { "series": 4, "toUsd": true },
+    "from": "first",
+    "to": "latest",
+    "caption": "deposits in dollars, {from} → {to}"
+  },
+  {
+    "chapter": "balance-sheet",
+    "label": "BDL balance sheet",
+    "indicator": "assets-vs-liabilities",
+    "kind": "gap",
+    "value": { "series": 1, "toUsd": true },
+    "minus": { "series": 0, "toUsd": true },
+    "year": "latest",
+    "caption": "liabilities above assets, {year}"
+  }
+]

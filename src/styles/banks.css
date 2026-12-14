@@ -1,0 +1,88 @@
+/* "Bank deposits" chapter: 100-coin waffle, totals and legend (BanksChapter.jsx) */
+
+.banks-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* 10 × 10 grid of coins, each 1% of all deposits */
+.coin-waffle {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  padding: 20px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.coin {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--line);
+  transition:
+    background 0.5s,
+    transform 0.5s;
+}
+.coin.is-popped {
+  transform: scale(0.6);
+}
+.year-pills {
+  padding: 0 20px 20px;
+}
+
+.banks-summary {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Category buttons: colour dot, name, share */
+.deposit-legend {
+  display: grid;
+  gap: 8px;
+}
+.deposit-legend button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: start;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-height: 44px;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.deposit-legend button.is-active {
+  border-color: var(--accent);
+}
+.legend-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .deposit-legend button:hover {
+    transform: translateX(4px);
+    border-color: var(--accent);
+  }
+}
+@media (max-width: 820px) {
+  .banks-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .coin-waffle {
+    gap: 5px;
+    padding: 16px;
+  }
+  .banks-summary {
+    padding: 16px;
+  }
+}

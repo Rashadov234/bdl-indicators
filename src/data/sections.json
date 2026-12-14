@@ -1,0 +1,41 @@
+[
+  {
+    "id": "main",
+    "label": "Main indicators",
+    "indicators": [
+      "settled-cheques-in-foreign-currencies",
+      "settled-cheques-in-lebanese-pounds",
+      "requests-for-information-at-the-centrale-de-risque",
+      "construction-permits",
+      "cement-deliveries",
+      "electricity-production",
+      "customs",
+      "imports-of-petroleum-derivatives",
+      "flow-of-freights-at-port-of-beirut",
+      "flow-of-passengers-at-beirut-international-airport",
+      "octane-gas-diesel-prices"
+    ]
+  },
+  {
+    "id": "banks",
+    "label": "Commercial banks",
+    "indicators": [
+      "deposits-in-lebanese-commercial-banks"
+    ]
+  },
+  {
+    "id": "balance-sheet",
+    "label": "BDL balance sheets",
+    "indicators": [
+      "gold",
+      "foreign-currencies",
+      "assets",
+      "loans",
+      "deposits",
+      "currency-in-circulation-outside-bdl",
+      "liabilities",
+      "foreign-currencies-in-bdl-vs-lbp-in-circulation-outside-bdl",
+      "assets-vs-liabilities"
+    ]
+  }
+]

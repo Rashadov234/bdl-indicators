@@ -1,0 +1,125 @@
+/* "Real economy" chapter: the pictogram tiles (EconomyChapter.jsx, IndicatorTile.jsx) */
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.tile {
+  padding: 16px;
+  text-align: start;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tile:active {
+  transform: scale(0.97);
+}
+.tile h3 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Row of ten icons; .is-off icons are the unlit ones */
+.tile-icons {
+  display: flex;
+  gap: 3px;
+  color: var(--accent);
+  margin: 4px 0;
+}
+.tile-icons svg {
+  width: 100%;
+  max-width: 24px;
+  aspect-ratio: 1;
+  flex: 1;
+  transition:
+    opacity 0.4s,
+    transform 0.4s,
+    color 0.4s;
+}
+.tile-icons svg.is-off {
+  opacity: 0.14;
+  transform: scale(0.8);
+  color: var(--muted);
+}
+
+.tile-value {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.tile-value small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-inline-start: 4px;
+}
+.no-data {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* "−40% vs 2018" badge */
+.change-badge {
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 8px;
+  padding: 1px 8px;
+  align-self: start;
+}
+.change-badge.is-down {
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  color: var(--red);
+}
+.change-badge.is-up {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+}
+
+.tile-link {
+  font-size: 13px;
+  color: var(--accent-ink);
+  font-weight: 800;
+  margin-top: auto;
+}
+
+/* Circle that spreads from the click point */
+.tile-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.25;
+  transform: scale(0);
+  animation: ripple 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px #14243a22;
+  }
+}
+@media (max-width: 600px) {
+  .tile-grid {
+    gap: 10px;
+  }
+  .tile {
+    padding: 14px;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "startYear": 2018,
+  "baselineYear": 2018,
+  "firstYear": "auto",
+  "lastYear": "auto",
+  "seriesColors": ["#0c9fc1", "#7b1fa2", "#e65100", "#1b8a4e", "#1e3a5f", "#c62828"],
+  "chapters": [
+    { "id": "economy", "label": "Real economy" },
+    { "id": "banks", "label": "Bank deposits" },
+    { "id": "balance-sheet", "label": "BDL balance sheet" }
+  ]
+}

@@ -1,0 +1,88 @@
+/* Hero banner: title, intro and one headline figure per chapter (Hero.jsx) */
+
+.hero {
+  background: linear-gradient(160deg, #1e3a5f 0%, #173452 45%, #0b5d78 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.hero .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 28px;
+  padding-bottom: 34px;
+  position: relative;
+  z-index: 2;
+}
+.hero-eyebrow {
+  font-size: 14px;
+  opacity: 0.8;
+  font-weight: 700;
+}
+.hero h1 {
+  font-size: clamp(30px, 5vw, 50px);
+  max-width: 16ch;
+}
+.hero p {
+  max-width: 60ch;
+  opacity: 0.88;
+  margin: 4px 0 0;
+}
+
+.headline-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.headline-figure {
+  background: #ffffff14;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  padding: 8px 14px;
+  backdrop-filter: blur(4px);
+  color: #fff;
+  text-align: start;
+  min-height: 44px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.headline-figure:active {
+  background: #ffffff26;
+}
+.headline-figure-label {
+  font-size: 12px;
+  opacity: 0.7;
+  display: block;
+}
+.headline-figure-value {
+  font-size: 24px;
+  font-weight: 900;
+  display: block;
+  line-height: 1.2;
+}
+.headline-figure-caption {
+  opacity: 0.8;
+  font-size: 13px;
+}
+
+@media (hover: hover) {
+  .headline-figure:hover {
+    background: #ffffff26;
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero .container {
+    padding-top: 22px;
+  }
+  .headline-figure {
+    flex: 1 1 140px;
+  }
+  .headline-figure-value {
+    font-size: 21px;
+  }
+}

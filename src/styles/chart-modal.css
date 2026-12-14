@@ -1,0 +1,266 @@
+/* Chart pop-up: controls, year menu, legend, line chart, tooltip and stats
+   (ChartModal.jsx, LineChart.jsx) */
+
+/* Dimmed backdrop; .is-visible fades it (and the panel) in */
+.chart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #0b172699;
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.chart-overlay.is-visible {
+  opacity: 1;
+}
+
+/* The panel grows out of the point that was clicked */
+.chart-panel {
+  width: min(980px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px); /* excludes mobile browser toolbars */
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 22px;
+  transform: scale(0.4);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1),
+    opacity 0.3s;
+}
+.chart-overlay.is-visible .chart-panel {
+  transform: none;
+  opacity: 1;
+}
+
+.chart-header {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: start;
+}
+.chart-header h2 {
+  font-size: clamp(22px, 3vw, 30px);
+}
+.close-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* ---- Controls ------------------------------------------------------------ */
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.chart-controls-divider {
+  width: 1px;
+  background: var(--line);
+}
+.year-picker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.year-picker label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.year-picker select {
+  appearance: none;
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS from zooming in */
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231e3a5f' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 40px 8px 14px;
+  min-height: 44px;
+  min-width: 150px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.year-picker select:hover,
+.year-picker select:focus {
+  border-color: var(--accent);
+}
+
+/* Series toggles; .is-off series are hidden from the chart */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.chart-legend button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 4px 12px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  transition: opacity 0.2s;
+}
+.chart-legend button.is-off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.chart-legend .legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ---- Line chart ---------------------------------------------------------- */
+.chart-area {
+  position: relative;
+}
+.line-chart {
+  width: 100%;
+  height: 320px; /* LineChart.jsx measures this and draws to fit */
+  display: block;
+  touch-action: pan-y; /* horizontal drags scrub the chart; vertical drags still scroll */
+}
+.line-chart .series-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: stroke-dashoffset 1.2s ease-out;
+}
+.line-chart text {
+  font:
+    12px Cairo,
+    sans-serif;
+  fill: var(--muted);
+}
+.line-chart .grid-line {
+  stroke: var(--line);
+}
+.chart-tooltip {
+  position: absolute;
+  top: 10px;
+  pointer-events: none;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+/* ---- Stats under the chart ----------------------------------------------- */
+.chart-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.chart-stat {
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 10px 14px;
+  animation: rise-in 0.5s backwards;
+}
+.chart-stat:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.chart-stat:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.chart-stat:nth-child(4) {
+  animation-delay: 0.24s;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.chart-stat small {
+  color: var(--muted);
+  font-size: 13px;
+  display: block;
+}
+.chart-stat b {
+  font-size: 20px;
+  font-weight: 900;
+}
+.chart-panel .note a {
+  color: var(--accent-ink);
+}
+
+/* Tablets: a little less padding around the pop-up. */
+@media (max-width: 900px) {
+  .chart-panel {
+    padding: 18px;
+  }
+}
+
+/* Phones: the pop-up becomes a sheet anchored to the bottom of the screen. */
+@media (max-width: 600px) {
+  .chart-overlay {
+    padding: 0;
+    align-items: end;
+  }
+  .chart-panel {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .chart-controls {
+    margin-top: 10px;
+  }
+  .chart-controls .pill {
+    padding: 8px 14px;
+  }
+  .year-picker select {
+    flex: 1;
+    min-width: 0;
+  }
+  .line-chart {
+    height: 240px;
+  }
+  .chart-tooltip {
+    white-space: normal;
+    max-width: 75%;
+    font-size: 12px;
+  }
+  .chart-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .chart-stat {
+    padding: 8px 12px;
+  }
+  .chart-stat b {
+    font-size: 17px;
+  }
+}

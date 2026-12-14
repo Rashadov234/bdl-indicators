@@ -1,0 +1,143 @@
+/* "Snapshot for <year>": the city scene and the reading cards under it
+   (Snapshot.jsx, CityScene.jsx) */
+
+.snapshot {
+  background: #fff;
+  padding: 30px 0 26px;
+}
+.snapshot-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.snapshot-header h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+}
+.snapshot-header h2 span {
+  color: var(--accent-ink);
+}
+.snapshot-header p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+/* ---- City scene ---------------------------------------------------------- */
+.city-frame {
+  background: linear-gradient(180deg, #ffffff 0%, #eef6fb 60%, #dceef7 100%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.city-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.city-window {
+  transition: fill 0.5s; /* lit / unlit */
+}
+.city-item {
+  transition: opacity 0.8s; /* planes, ships and cranes fade in and out */
+}
+.plane-flight {
+  animation: fly var(--flight-duration) linear infinite;
+  animation-delay: var(--animation-delay);
+}
+@keyframes fly {
+  from {
+    transform: translate(-80px, var(--flight-y));
+  }
+  to {
+    transform: translate(1280px, calc(var(--flight-y) - 30px));
+  }
+}
+.ship-bob {
+  animation: bob 3s ease-in-out infinite;
+  animation-delay: var(--animation-delay);
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+}
+.crane-trolley {
+  animation: trolley 7s ease-in-out infinite;
+}
+@keyframes trolley {
+  50% {
+    transform: translateX(22px);
+  }
+}
+
+/* ---- Reading cards ------------------------------------------------------- */
+.reading-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.reading-card {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-align: start;
+  min-height: 44px;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.reading-card:active {
+  border-color: var(--accent);
+}
+.reading-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.reading-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--navy);
+}
+.reading-bar {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  margin-top: 5px;
+  overflow: hidden;
+}
+.reading-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .reading-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 980px) {
+  .reading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .reading-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reading-value {
+    font-size: 16px;
+  }
+}

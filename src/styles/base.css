@@ -1,0 +1,137 @@
+/* Global colours, reset, and building blocks shared by every section:
+   .container, .card, .pill, .note */
+
+:root {
+  color-scheme: only light;
+  --navy: #1e3a5f;
+  --accent: #0c9fc1;
+  --accent-ink: #0a7284; /* accent dark enough for text */
+  --accent-soft: #e3f3f7; /* pale accent for backgrounds and bar tracks */
+  --page: #fff;
+  --tint: #f4f8fb;
+  --surface: #fff;
+  --ink: #14243a;
+  --muted: #66768c;
+  --line: #e2ebf3;
+  --red: #c62828;
+  --green: #1b8a4e;
+  --orange: #e65100;
+  --gold: #d9a21b;
+  --shadow: 0 1px 2px #14243a14, 0 8px 24px #14243a10;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    16px/1.6 Cairo,
+    Tajawal,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-weight: 900;
+  line-height: 1.1;
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  /* no double-tap zoom delay, no grey flash on tap */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+input[type='range'] {
+  touch-action: pan-y; /* sideways drags move the slider, vertical drags scroll the page */
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Centred page column */
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* White rounded panel */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Rounded button; .is-active fills it with the accent colour */
+.pill {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 8px 16px;
+  min-height: 44px;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.pill:active {
+  transform: scale(0.95);
+}
+.pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+/* Wrapping row of pills */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Keeps a button at its natural width inside a column layout */
+.align-start {
+  align-self: start;
+}
+
+/* Small grey explanatory text */
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

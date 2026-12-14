@@ -1,0 +1,46 @@
+[
+  { "indicator": "electricity-production", "label": "Electricity produced", "icon": "bulb", "unit": "m kWh" },
+  {
+    "indicator": "flow-of-passengers-at-beirut-international-airport",
+    "label": "Airport passengers",
+    "icon": "plane",
+    "unit": "people",
+    "value": { "sum": [0, 1, 2] }
+  },
+  {
+    "indicator": "flow-of-freights-at-port-of-beirut",
+    "label": "Port of Beirut freight",
+    "icon": "ship",
+    "unit": "tons",
+    "value": { "sum": [0, 1, 2] }
+  },
+  { "indicator": "cement-deliveries", "label": "Cement delivered", "icon": "bag", "unit": "tons" },
+  { "indicator": "construction-permits", "label": "Construction permitted", "icon": "crane", "unit": "m²" },
+  { "indicator": "imports-of-petroleum-derivatives", "label": "Petroleum imports", "icon": "barrel", "unit": "tons" },
+  {
+    "indicator": "settled-cheques-in-lebanese-pounds",
+    "label": "Lira cheques cleared",
+    "icon": "cheque",
+    "unit": "cheques"
+  },
+  {
+    "indicator": "settled-cheques-in-foreign-currencies",
+    "label": "FX cheques cleared",
+    "icon": "cheque",
+    "unit": "cheques"
+  },
+  {
+    "indicator": "requests-for-information-at-the-centrale-de-risque",
+    "label": "Credit checks at the Centrale de Risque",
+    "icon": "search",
+    "unit": "requests"
+  },
+  {
+    "indicator": "customs",
+    "label": "Customs: imports",
+    "icon": "box",
+    "unit": "m LBP",
+    "value": { "series": 0 },
+    "note": "nominal lira, inflated after 2022"
+  }
+]

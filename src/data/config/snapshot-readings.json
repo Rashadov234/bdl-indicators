@@ -1,0 +1,52 @@
+[
+  {
+    "key": "electricity",
+    "label": "Lights · electricity",
+    "indicator": "electricity-production",
+    "value": { "series": 0 },
+    "format": "compact",
+    "suffix": " m kWh",
+    "drives": "lights"
+  },
+  {
+    "key": "passengers",
+    "label": "Flights · passengers",
+    "indicator": "flow-of-passengers-at-beirut-international-airport",
+    "value": { "sum": [0, 1, 2] },
+    "format": "compact",
+    "drives": "planes"
+  },
+  {
+    "key": "freight",
+    "label": "Ships · port freight",
+    "indicator": "flow-of-freights-at-port-of-beirut",
+    "value": { "sum": [0, 1, 2] },
+    "format": "compact",
+    "suffix": " t",
+    "drives": "ships"
+  },
+  {
+    "key": "permits",
+    "label": "Cranes · permits",
+    "indicator": "construction-permits",
+    "value": { "series": 0 },
+    "format": "compact",
+    "suffix": " m²",
+    "drives": "cranes"
+  },
+  {
+    "key": "deposits",
+    "label": "Bank deposits",
+    "indicator": "deposits-in-lebanese-commercial-banks",
+    "value": { "series": 4, "toUsd": true },
+    "format": "usd"
+  },
+  {
+    "key": "balance",
+    "label": "BDL assets ÷ liabilities",
+    "indicator": "assets-vs-liabilities",
+    "value": { "ratio": [0, 1] },
+    "format": "percent",
+    "bar": "value"
+  }
+]

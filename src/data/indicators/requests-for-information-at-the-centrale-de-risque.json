@@ -1,0 +1,45 @@
+{
+  "id": "requests-for-information-at-the-centrale-de-risque",
+  "title": "Requests for Information at the Centrale de Risque",
+  "section": "main",
+  "usdConvertible": false,
+  "source": {"name":"Gherbal","url":"https://elgherbal.org/en/bdl-indicators/requests-for-information-at-the-centrale-de-risque"},
+  "variants": [
+    {
+      "granularity": "year",
+      "unit": "requests",
+      "series": ["Number of requests"],
+      "rows": [
+        ["1997",36376],
+        ["1998",48788],
+        ["1999",57053],
+        ["2000",58627],
+        ["2001",54117],
+        ["2002",54462],
+        ["2003",62050],
+        ["2004",87538],
+        ["2005",94544],
+        ["2006",104134],
+        ["2007",125679],
+        ["2008",146284],
+        ["2009",179269],
+        ["2010",188770],
+        ["2011",210222],
+        ["2012",249012],
+        ["2013",269010],
+        ["2014",286105],
+        ["2015",324679],
+        ["2016",369080],
+        ["2017",426128],
+        ["2018",358301],
+        ["2019",220294],
+        ["2020",34864],
+        ["2021",17116],
+        ["2022",12518],
+        ["2023",10517],
+        ["2024",17716],
+        ["2025",11021]
+      ]
+    }
+  ]
+}

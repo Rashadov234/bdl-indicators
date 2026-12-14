@@ -1,0 +1,78 @@
+/* "All indicators" index at the bottom of the page (AllIndicators.jsx) */
+
+.all-indicators {
+  margin-top: 34px;
+}
+.all-indicators h2 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.section-card {
+  padding: 18px;
+}
+.section-card h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+/* Indicator count next to the section name */
+.section-count {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+.section-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.section-card li button {
+  width: 100%;
+  text-align: start;
+  border: 0;
+  background: none;
+  padding: 8px 6px;
+  min-height: 44px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    padding 0.2s;
+}
+.section-card li button:active {
+  background: var(--accent-soft);
+}
+/* "1997–2025 →" on the right of each row */
+.indicator-years {
+  color: var(--accent-ink);
+  font-weight: 800;
+  white-space: nowrap;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .section-card li button:hover {
+    background: var(--accent-soft);
+    padding-inline-start: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .section-grid {
+    gap: 10px;
+  }
+  .section-card {
+    padding: 14px;
+  }
+}
