@@ -52,9 +52,11 @@ ChartModal         chart pop-up, opened from almost anything clickable
 | --- | --- | --- |
 | `useYear()` | `{ year, setYear, isPlaying, togglePlay }` | Anything drawn for the chosen year |
 | `useSliderYear()` | the year exactly as the slider shows it | Only the slider and its label |
-| `usePage()` | `{ chapter, goToChapter, chart, openChart, closeChart, … }` | Chapter tabs and the chart pop-up |
+| `usePage()` | `{ chapter, previousChapter, chapterVisit, goToChapter }` | Chapter tabs and chapter animations |
+| `useChart()` | `{ chart, closeChart }` | Only the chart pop-up itself |
+| `useOpenChart()` | `openChart(id, origin, delayMs)` (never changes) | Anything that opens a chart |
 
-The state is split this way so that dragging the year doesn't re-render components that only care about the chapter or the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
+The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the chapter tabs, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
 
 Only the active chapter is rendered. Switching chapters therefore resets a chapter's local state, such as the fuel picked in the fuel pump.
 

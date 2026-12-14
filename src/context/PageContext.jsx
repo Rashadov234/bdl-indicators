@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useDeferredValue, useEffect, us
 import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settings.js';
 
 /*
- * Page-wide state, split into three contexts so that a change only re-renders
+ * Page-wide state, split into several contexts so that a change only re-renders
  * the components that use it:
  *
  *   useYear()          – { year, setYear, isPlaying, togglePlay }
@@ -15,19 +15,26 @@ import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settin
  *
  *   useSliderYear()    – the year the slider shows, updated instantly
  *
- *   usePage()          – { chapter, previousChapter, chapterVisit, goToChapter,
- *                          chart, openChart, closeChart }
+ *   usePage()          – { chapter, previousChapter, chapterVisit, goToChapter }
  *       chapter         active chapter id (from settings.json "chapters")
  *       previousChapter chapter before the last switch (sets the slide direction)
  *       chapterVisit    increases on every switch, replays the entrance animation
  *       goToChapter     switch chapter (and mirror it in the URL hash)
- *       chart           the chart pop-up request, or null when closed
- *       openChart       open an indicator's chart, zooming out from the click point
+ *
+ *   useChart()         – { chart, closeChart }, for the pop-up itself
+ *       chart           the chart pop-up request { id, origin }, or null when closed
  *       closeChart      close the pop-up
+ *
+ *   useOpenChart()     – openChart(id, origin, delayMs): open an indicator's
+ *                        chart, zooming out from the `origin` point. It never
+ *                        changes, so opening a chart re-renders nothing but the pop-up.
+ *   useChartOpener()   – builds click handlers that call openChart
  */
 const YearContext = createContext(null);
 const SliderYearContext = createContext(null);
 const PageContext = createContext(null);
+const ChartContext = createContext(null);
+const OpenChartContext = createContext(null);
 
 const PLAY_STEP_MS = 900;
 const chapterIds = CHAPTERS.map((chapter) => chapter.id);
@@ -116,14 +123,19 @@ export function PageProvider({ children }) {
     [year, isPlaying, togglePlay],
   );
   const pageValue = useMemo(
-    () => ({ chapter, previousChapter, chapterVisit, goToChapter, chart, openChart, closeChart }),
-    [chapter, previousChapter, chapterVisit, goToChapter, chart, openChart, closeChart],
+    () => ({ chapter, previousChapter, chapterVisit, goToChapter }),
+    [chapter, previousChapter, chapterVisit, goToChapter],
   );
+  const chartValue = useMemo(() => ({ chart, closeChart }), [chart, closeChart]);
 
   return (
     <PageContext.Provider value={pageValue}>
       <YearContext.Provider value={yearValue}>
-        <SliderYearContext.Provider value={sliderYear}>{children}</SliderYearContext.Provider>
+        <SliderYearContext.Provider value={sliderYear}>
+          <OpenChartContext.Provider value={openChart}>
+            <ChartContext.Provider value={chartValue}>{children}</ChartContext.Provider>
+          </OpenChartContext.Provider>
+        </SliderYearContext.Provider>
       </YearContext.Provider>
     </PageContext.Provider>
   );
@@ -138,10 +150,12 @@ function useRequiredContext(context, hookName) {
 export const useYear = () => useRequiredContext(YearContext, 'useYear');
 export const useSliderYear = () => useRequiredContext(SliderYearContext, 'useSliderYear');
 export const usePage = () => useRequiredContext(PageContext, 'usePage');
+export const useChart = () => useRequiredContext(ChartContext, 'useChart');
+export const useOpenChart = () => useRequiredContext(OpenChartContext, 'useOpenChart');
 
 /** Click handler helper: opens a chart from the clicked element's pointer position. */
 export function useChartOpener() {
-  const { openChart } = usePage();
+  const openChart = useOpenChart();
   return useCallback(
     (id, delayMs = 0) =>
       (event) =>

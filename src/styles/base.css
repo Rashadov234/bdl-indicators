@@ -25,6 +25,9 @@
   min-width: 0;
 }
 html {
+  /* Keep the scrollbar's space when the chart pop-up locks scrolling, so the
+     page doesn't change width (and re-lay out) on open and close. */
+  scrollbar-gutter: stable;
   background: var(--page);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

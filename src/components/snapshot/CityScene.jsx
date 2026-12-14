@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ICON_PATHS } from '../../constants/icons.js';
+import { useChart } from '../../context/PageContext.jsx';
 import { buildCityLayout, CONTAINER_COLORS } from '../../lib/cityLayout.js';
 
 // The scene is drawn in a 1200 × 300 coordinate space (see src/lib/cityLayout.js).
@@ -35,12 +36,14 @@ const placeAt = (x, y, width, height) => ({
  * is plain SVG and never animates. Everything that moves (planes, ships, crane
  * loads) is its own small element animated with CSS transforms, which the
  * browser runs on the GPU without repainting the drawing. Animations pause
- * while the scene is off screen.
+ * while the scene is off screen or covered by a chart pop-up.
  */
 export default function CityScene({ lightsShare, planesShare, shipsShare, cranesShare }) {
   const layout = useMemo(buildCityLayout, []);
   const sceneRef = useRef(null);
   const isOnScreen = useIsOnScreen(sceneRef);
+  const isCovered = useChart().chart != null; // a chart pop-up hides the city
+  const isPaused = !isOnScreen || isCovered;
 
   const visiblePlanes = Math.round(planesShare * layout.planes.length);
   const visibleShips = Math.round(shipsShare * layout.ships.length);
@@ -50,7 +53,7 @@ export default function CityScene({ lightsShare, planesShare, shipsShare, cranes
   return (
     <div
       ref={sceneRef}
-      className={`city-scene${isOnScreen ? '' : ' is-paused'}`}
+      className={`city-scene${isPaused ? ' is-paused' : ''}`}
       role="img"
       aria-label="City scene: lit windows, planes, ships and cranes follow the readings for the chosen year"
     >

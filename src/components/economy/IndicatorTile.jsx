@@ -1,6 +1,6 @@
 import { forwardRef, useState } from 'react';
 import { BASELINE_YEAR } from '../../constants/settings.js';
-import { usePage, useYear } from '../../context/PageContext.jsx';
+import { useOpenChart, useYear } from '../../context/PageContext.jsx';
 import { formatCompact, percentChange, signed } from '../../lib/format.js';
 import Icon from '../Icon.jsx';
 
@@ -25,7 +25,7 @@ function baselineBadge(value, year, baselineValue) {
  */
 const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
   const { year } = useYear();
-  const { openChart } = usePage();
+  const openChart = useOpenChart();
   const [ripples, setRipples] = useState([]);
 
   const value = tile.byYear.get(year);

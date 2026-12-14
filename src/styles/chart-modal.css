@@ -1,13 +1,14 @@
 /* Chart pop-up: controls, year menu, legend, line chart, tooltip and stats
    (ChartModal.jsx, LineChart.jsx) */
 
-/* Dimmed backdrop; .is-visible fades it (and the panel) in */
+/* Dimmed backdrop; .is-visible fades it (and the panel) in.
+   No backdrop blur on purpose: blurring the page behind (with the city still
+   animating) has to be redone every frame and makes opening and closing stutter. */
 .chart-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: #0b172699;
-  backdrop-filter: blur(3px);
+  background: #0b1726b3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,6 +18,11 @@
 }
 .chart-overlay.is-visible {
   opacity: 1;
+}
+/* On opening, the lines start drawing once the panel has finished growing,
+   so the panel isn't repainted while it zooms. */
+.chart-overlay:not(.is-visible) .series-line {
+  transition-delay: 0.35s;
 }
 
 /* The panel grows out of the point that was clicked */
@@ -34,6 +40,7 @@
   transition:
     transform 0.45s cubic-bezier(0.2, 1.2, 0.3, 1),
     opacity 0.3s;
+  will-change: transform, opacity; /* its own GPU layer, so the zoom runs off the main thread */
 }
 .chart-overlay.is-visible .chart-panel {
   transform: none;

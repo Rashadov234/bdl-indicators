@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { seriesColor } from '../../constants/settings.js';
-import { usePage } from '../../context/PageContext.jsx';
+import { useChart } from '../../context/PageContext.jsx';
 import { INDICATORS_BY_ID, SECTIONS } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions, rateChangeMonths } from '../../lib/currency.js';
 import { formatCompact, formatUsdBillions, percentChange, signed } from '../../lib/format.js';
@@ -26,23 +26,24 @@ function defaultView(indicator) {
  * clicked, and offers: Yearly / Monthly / Weekly, a year menu for monthly and
  * weekly data, "In US dollars" for indicators marked usdConvertible, and a
  * legend that toggles series.
+ *
+ * This component only runs the open / close animation; the panel's content is
+ * ChartContent, which is memoised so that starting or ending the animation
+ * doesn't redraw the chart.
  */
 export default function ChartModal() {
-  const { chart, closeChart } = usePage();
+  const { chart, closeChart } = useChart();
   const [indicator, setIndicator] = useState(null); // kept while the close animation runs
+  const [openCount, setOpenCount] = useState(0); // a fresh ChartContent (default view) per opening
   const [isVisible, setIsVisible] = useState(false);
-  const [view, setView] = useState(null);
-  const [animationKey, setAnimationKey] = useState(0);
   const panelRef = useRef(null);
   const closeButtonRef = useRef(null);
 
   // ---- Open / close ----------------------------------------------------------
   useEffect(() => {
     if (chart) {
-      const next = INDICATORS_BY_ID[chart.id];
-      setIndicator(next);
-      setView(defaultView(next));
-      setAnimationKey((k) => k + 1);
+      setIndicator(INDICATORS_BY_ID[chart.id]);
+      setOpenCount((count) => count + 1);
       return undefined;
     }
     setIsVisible(false);
@@ -75,7 +76,27 @@ export default function ChartModal() {
     };
   }, [indicator, closeChart]);
 
-  if (!indicator || !view) return null;
+  if (!indicator) return null;
+
+  return (
+    <div
+      className={`chart-overlay${isVisible && chart ? ' is-visible' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chart-title"
+      onClick={(event) => event.target === event.currentTarget && closeChart()}
+    >
+      <div className="chart-panel" ref={panelRef}>
+        <ChartContent key={openCount} indicator={indicator} onClose={closeChart} closeButtonRef={closeButtonRef} />
+      </div>
+    </div>
+  );
+}
+
+/** Everything inside the pop-up: header, controls, legend, chart, stats and note. */
+const ChartContent = memo(function ChartContent({ indicator, onClose, closeButtonRef }) {
+  const [view, setView] = useState(() => defaultView(indicator));
+  const [animationKey, setAnimationKey] = useState(0);
 
   // ---- View changes (each one replays the chart's draw-in animation) ---------
   const updateView = (changes) => {
@@ -119,99 +140,91 @@ export default function ChartModal() {
   };
 
   return (
-    <div
-      className={`chart-overlay${isVisible && chart ? ' is-visible' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="chart-title"
-      onClick={(event) => event.target === event.currentTarget && closeChart()}
-    >
-      <div className="chart-panel" ref={panelRef}>
-        <div className="chart-header">
-          <div>
-            <div className="note">{sectionLabel}</div>
-            <h2 id="chart-title">{indicator.title}</h2>
-          </div>
-          <button ref={closeButtonRef} className="close-button" aria-label="Close" onClick={closeChart}>
-            ×
+    <>
+      <div className="chart-header">
+        <div>
+          <div className="note">{sectionLabel}</div>
+          <h2 id="chart-title">{indicator.title}</h2>
+        </div>
+        <button ref={closeButtonRef} className="close-button" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+
+      <div className="chart-controls">
+        {indicator.variants.map((v, i) => (
+          <button
+            key={v.granularity}
+            className={`pill${i === view.variantIndex ? ' is-active' : ''}`}
+            onClick={() => selectVariant(i)}
+          >
+            {GRANULARITY_LABELS[v.granularity]}
           </button>
-        </div>
-
-        <div className="chart-controls">
-          {indicator.variants.map((v, i) => (
-            <button
-              key={v.granularity}
-              className={`pill${i === view.variantIndex ? ' is-active' : ''}`}
-              onClick={() => selectVariant(i)}
-            >
-              {GRANULARITY_LABELS[v.granularity]}
-            </button>
-          ))}
-          {canShowUsd && (
-            <>
-              <span className="chart-controls-divider" />
-              <button className={`pill${inUsd ? ' is-active' : ''}`} onClick={() => updateView({ inUsd: !inUsd })}>
-                In US dollars
-              </button>
-            </>
-          )}
-        </div>
-
-        {isDetailed && (
-          <div className="year-picker">
-            <label htmlFor="chart-year">Year</label>
-            <select id="chart-year" value={view.year} onChange={(event) => updateView({ year: event.target.value })}>
-              <option value={ALL_YEARS}>All years</option>
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Legend (only for multi-series charts; the empty row keeps the spacing) */}
-        <div className="chart-legend">
-          {variant.series.length > 1 &&
-            variant.series.map((name, i) => (
-              <button key={name} className={view.visible[i] ? '' : 'is-off'} onClick={() => toggleSeries(i)}>
-                <span className="legend-dot" style={{ background: seriesColor(i) }} />
-                {name}
-              </button>
-            ))}
-        </div>
-
-        <LineChart
-          rows={rows}
-          seriesNames={variant.series}
-          visibleSeries={visibleSeries}
-          valueOf={valueOf}
-          inUsd={inUsd}
-          labelOf={labelOf}
-          animationKey={animationKey}
-        />
-
-        <ChartStats
-          key={animationKey}
-          rows={rows}
-          variant={variant}
-          seriesIndex={visibleSeries[0]}
-          valueOf={valueOf}
-          inUsd={inUsd}
-        />
-
+        ))}
         {canShowUsd && (
-          <p className="note">
-            {inUsd
-              ? `Dollar values divide lira by the official rate in force (${describeRates()}).`
-              : `Lira values jump in ${rateChangeMonths().join(' and ')} when BDL revalued at new official rates — try “In US dollars”.`}
-          </p>
+          <>
+            <span className="chart-controls-divider" />
+            <button className={`pill${inUsd ? ' is-active' : ''}`} onClick={() => updateView({ inUsd: !inUsd })}>
+              In US dollars
+            </button>
+          </>
         )}
       </div>
-    </div>
+
+      {isDetailed && (
+        <div className="year-picker">
+          <label htmlFor="chart-year">Year</label>
+          <select id="chart-year" value={view.year} onChange={(event) => updateView({ year: event.target.value })}>
+            <option value={ALL_YEARS}>All years</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* Legend (only for multi-series charts; the empty row keeps the spacing) */}
+      <div className="chart-legend">
+        {variant.series.length > 1 &&
+          variant.series.map((name, i) => (
+            <button key={name} className={view.visible[i] ? '' : 'is-off'} onClick={() => toggleSeries(i)}>
+              <span className="legend-dot" style={{ background: seriesColor(i) }} />
+              {name}
+            </button>
+          ))}
+      </div>
+
+      <LineChart
+        rows={rows}
+        seriesNames={variant.series}
+        visibleSeries={visibleSeries}
+        valueOf={valueOf}
+        inUsd={inUsd}
+        labelOf={labelOf}
+        animationKey={animationKey}
+      />
+
+      <ChartStats
+        key={animationKey}
+        rows={rows}
+        variant={variant}
+        seriesIndex={visibleSeries[0]}
+        valueOf={valueOf}
+        inUsd={inUsd}
+      />
+
+      {canShowUsd && (
+        <p className="note">
+          {inUsd
+            ? `Dollar values divide lira by the official rate in force (${describeRates()}).`
+            : `Lira values jump in ${rateChangeMonths().join(' and ')} when BDL revalued at new official rates — try “In US dollars”.`}
+        </p>
+      )}
+    </>
   );
-}
+});
 
 /** Peak, low, latest and total change for the first visible series. */
 function ChartStats({ rows, variant, seriesIndex, valueOf, inUsd }) {

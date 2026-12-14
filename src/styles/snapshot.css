@@ -60,8 +60,9 @@
 .city-scene svg {
   overflow: visible;
 }
-/* Off screen: stop the planes, ships and cranes so they cost nothing */
-.city-scene.is-paused * {
+/* Off screen or under a chart pop-up: stop the planes, ships and crane loads
+   (all direct children of the scene) so they cost nothing */
+.city-scene.is-paused > * {
   animation-play-state: paused;
 }
 .city-window {
