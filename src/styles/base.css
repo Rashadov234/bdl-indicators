@@ -16,7 +16,8 @@
   --accent-soft: #e8f4f8; /* pale accent backgrounds */
   --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* buttons, active tab, pills */
   --accent-bar: linear-gradient(90deg, var(--accent-light) 0%, var(--accent) 100%); /* bar fills */
-  --accent-glow: 0 4px 12px rgb(12 159 193 / 0.14); /* under active buttons, hovered cards */
+  --accent-glow: 0 4px 12px rgb(12 159 193 / 0.14); /* under active buttons */
+  --card-hover-glow: 0 8px 24px rgb(12 159 193 / 0.15); /* around a hovered card */
   --navy-gradient: linear-gradient(135deg, var(--navy) 0%, var(--navy) 40%, var(--accent-deep) 100%); /* fuel pump */
 
   /* Surfaces */

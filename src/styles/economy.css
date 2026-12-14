@@ -13,8 +13,9 @@
   border-radius: 16px;
   box-shadow: var(--shadow);
   transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+    transform 0.3s,
+    box-shadow 0.3s,
+    border-color 0.3s;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -111,10 +112,13 @@
   }
 }
 
+/* Hover: lifts, blue border and a soft blue glow, as on monaqasa.org's
+   administration cards */
 @media (hover: hover) {
   .tile:hover {
     transform: translateY(-4px);
-    box-shadow: var(--accent-glow);
+    border-color: var(--accent);
+    box-shadow: var(--card-hover-glow);
   }
 }
 @media (max-width: 600px) {
