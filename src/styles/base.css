@@ -11,14 +11,11 @@
   --navy: #1e3a5f;
   --accent: #0c9fc1; /* also used for accent text (years, links, big numbers) */
   --accent-light: #5bb2c6;
-  --accent-deep: #0a7f9c;
-  --accent-pale: #c3edf5;
   --accent-soft: #e8f4f8; /* pale accent backgrounds */
   --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* buttons, active tab, pills */
   --accent-bar: linear-gradient(90deg, var(--accent-light) 0%, var(--accent) 100%); /* bar fills */
   --accent-glow: 0 4px 12px rgb(12 159 193 / 0.14); /* under active buttons */
   --card-hover-glow: 0 8px 24px rgb(12 159 193 / 0.15); /* around a hovered card */
-  --navy-gradient: linear-gradient(135deg, var(--navy) 0%, var(--navy) 40%, var(--accent-deep) 100%); /* fuel pump */
 
   /* Surfaces */
   --page: #fff;

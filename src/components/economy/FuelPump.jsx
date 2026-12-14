@@ -56,7 +56,7 @@ export default function FuelPump() {
           <small>LBP · official price</small>
         </div>
 
-        <button className="pill" onClick={openChartOnClick(FUEL_ID)}>
+        <button className="pill pump-chart-button" onClick={openChartOnClick(FUEL_ID)}>
           Open full chart →
         </button>
       </div>
