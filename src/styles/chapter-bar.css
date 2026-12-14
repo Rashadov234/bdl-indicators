@@ -4,10 +4,10 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--page) 88%, transparent);
+  background: rgb(255 255 255 / 0.95);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line-soft);
-  box-shadow: 0 3px 14px rgb(var(--shadow-color) / 0.06);
+  border-bottom: 0.8px solid var(--line);
+  box-shadow: var(--shadow-nav);
 }
 .chapter-bar .container {
   display: flex;
@@ -29,8 +29,8 @@
   background: none;
   padding: 8px 14px;
   min-height: 44px;
-  border-radius: 12px;
-  font-weight: 800;
+  border-radius: 8px;
+  font-weight: 700;
   color: var(--muted);
   position: relative;
   z-index: 1;
@@ -39,13 +39,13 @@
 .chapter-tab.is-active {
   color: #fff;
 }
-/* Deep blue block that slides under the active tab */
+/* Accent block that slides under the active tab */
 .chapter-tab-highlight {
   position: absolute;
   z-index: 0;
-  background: var(--accent-gradient-deep);
+  background: var(--accent-gradient);
   box-shadow: var(--accent-glow);
-  border-radius: 12px;
+  border-radius: 8px;
   transition: all 0.45s cubic-bezier(0.6, 0.05, 0.2, 1.2);
 }
 
@@ -58,8 +58,8 @@
 }
 .year-control output {
   font-size: 34px;
-  font-weight: 900;
-  color: var(--accent-ink);
+  font-weight: 800;
+  color: var(--accent);
   min-width: 3.2ch;
   line-height: 1;
   display: inline-block;
@@ -82,7 +82,7 @@
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: var(--accent-gradient-deep);
+  background: var(--accent-gradient);
   box-shadow: var(--accent-glow);
   color: #fff;
   display: grid;

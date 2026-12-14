@@ -8,9 +8,9 @@
 .tile {
   padding: 16px;
   text-align: start;
-  border: 1px solid var(--line);
+  border: 0.8px solid var(--line);
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
   transition:
     transform 0.25s,
@@ -26,7 +26,8 @@
 }
 .tile h3 {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
+  color: var(--navy);
 }
 
 /* Row of ten icons; .is-off icons are the unlit ones */
@@ -54,8 +55,9 @@
 
 .tile-value {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.1;
+  color: var(--navy);
 }
 .tile-value small {
   font-size: 13px;
@@ -68,27 +70,27 @@
   font-size: 14px;
 }
 
-/* "−40% vs 2018" badge */
+/* "−40% vs 2018" badge: pastel chip */
 .change-badge {
   font-size: 13px;
   font-weight: 800;
-  border-radius: 8px;
-  padding: 1px 8px;
+  border-radius: 999px;
+  padding: 1px 10px;
   align-self: start;
 }
 .change-badge.is-down {
-  background: color-mix(in srgb, var(--red) 14%, transparent);
-  color: var(--red);
+  background: var(--red-soft);
+  color: var(--red-ink);
 }
 .change-badge.is-up {
-  background: color-mix(in srgb, var(--green) 14%, transparent);
+  background: var(--green-soft);
   color: var(--green);
 }
 
 .tile-link {
   font-size: 13px;
-  color: var(--accent-ink);
-  font-weight: 800;
+  color: var(--accent);
+  font-weight: 700;
   margin-top: auto;
 }
 
@@ -112,7 +114,7 @@
 @media (hover: hover) {
   .tile:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 34px rgb(var(--shadow-color) / 0.13);
+    box-shadow: var(--accent-glow);
   }
 }
 @media (max-width: 600px) {

@@ -1,8 +1,13 @@
-/* Hero banner: title, intro and one headline figure per chapter (Hero.jsx) */
+/* Hero banner: title, intro and one headline figure per chapter (Hero.jsx).
+   Styled like Monaqasa's page header: a navy strip on top, then a light,
+   washed background. */
 
 .hero {
-  background: var(--navy-gradient);
-  color: #fff;
+  background: var(--header-wash);
+  color: var(--ink);
+  border-top: 28px solid var(--navy);
+  border-bottom: 0.8px solid var(--line);
+  box-shadow: var(--shadow-nav);
   position: relative;
   overflow: hidden;
 }
@@ -16,20 +21,22 @@
   z-index: 2;
 }
 .hero-eyebrow {
-  font-size: 14px;
-  opacity: 0.8;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
 }
 .hero h1 {
   font-size: clamp(30px, 5vw, 50px);
   max-width: 16ch;
+  color: var(--navy);
 }
 .hero p {
   max-width: 60ch;
-  opacity: 0.88;
+  color: var(--body);
   margin: 4px 0 0;
 }
 
+/* Headline figures: white stat cards with a coloured strip along the top */
 .headline-figures {
   display: flex;
   flex-wrap: wrap;
@@ -37,40 +44,61 @@
   margin-top: 14px;
 }
 .headline-figure {
-  background: #ffffff14;
-  border: 1px solid #ffffff26;
-  border-radius: 14px;
-  padding: 8px 14px;
-  backdrop-filter: blur(4px);
-  color: #fff;
+  --strip: var(--accent);
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 0.8px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px 18px 12px;
+  color: var(--ink);
   text-align: start;
   min-height: 44px;
   transition:
     background 0.2s,
+    box-shadow 0.2s,
     transform 0.2s;
 }
+.headline-figure::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--strip), transparent);
+}
+.headline-figure:nth-child(2) {
+  --strip: var(--green);
+}
+.headline-figure:nth-child(3) {
+  --strip: var(--purple);
+}
+.headline-figure:nth-child(4) {
+  --strip: var(--orange);
+}
 .headline-figure:active {
-  background: #ffffff26;
+  background: var(--tint);
 }
 .headline-figure-label {
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: 12.5px;
+  color: var(--muted);
   display: block;
 }
 .headline-figure-value {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 800;
+  color: var(--navy);
   display: block;
   line-height: 1.2;
 }
 .headline-figure-caption {
-  opacity: 0.8;
-  font-size: 13px;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 @media (hover: hover) {
   .headline-figure:hover {
-    background: #ffffff26;
+    box-shadow: var(--accent-glow);
     transform: translateY(-3px);
   }
 }

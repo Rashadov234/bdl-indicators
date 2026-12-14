@@ -49,9 +49,9 @@ main {
 /* Big headline number used in the bank and gold cards */
 .big-number {
   font-size: clamp(40px, 6vw, 64px);
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1;
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 
 @media (max-width: 600px) {

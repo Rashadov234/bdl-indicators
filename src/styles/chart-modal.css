@@ -8,7 +8,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgb(var(--shadow-color) / 0.6);
+  background: rgb(30 58 95 / 0.45); /* navy */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +33,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--surface);
-  border-radius: 22px;
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgb(var(--shadow-color) / 0.06);
   padding: 22px;
   transform: scale(0.4);
   opacity: 0;
@@ -60,8 +61,9 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: 0.8px solid var(--line-strong);
   background: var(--surface);
+  color: var(--navy);
   flex: none;
   font-size: 22px;
   line-height: 1;
@@ -98,8 +100,8 @@
   background: #fff
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231e3a5f' stroke-width='2'/%3E%3C/svg%3E")
     no-repeat right 14px center;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 0.8px solid var(--line-strong);
+  border-radius: 8px;
   padding: 8px 40px 8px 14px;
   min-height: 44px;
   min-width: 150px;
@@ -119,7 +121,7 @@
   margin-bottom: 6px;
 }
 .chart-legend button {
-  border: 1px solid var(--line);
+  border: 0.8px solid var(--line-strong);
   background: var(--surface);
   border-radius: 999px;
   padding: 4px 12px;
@@ -172,7 +174,7 @@
   pointer-events: none;
   background: var(--navy);
   color: #fff;
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 6px 10px;
   font-size: 13px;
   opacity: 0;
@@ -190,7 +192,8 @@
 }
 .chart-stat {
   background: var(--tint);
-  border-radius: 14px;
+  border: 0.8px solid var(--line);
+  border-radius: 12px;
   padding: 10px 14px;
   animation: rise-in 0.5s backwards;
 }
@@ -216,7 +219,8 @@
 }
 .chart-stat b {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 800;
+  color: var(--navy);
 }
 
 /* Tablets: a little less padding around the pop-up. */

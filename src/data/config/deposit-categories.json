@@ -4,7 +4,7 @@
   "categories": [
     { "series": 3, "color": "#0c9fc1", "foreignCurrency": true },
     { "series": 1, "color": "#1e3a5f", "foreignCurrency": true },
-    { "series": 2, "color": "#e65100", "foreignCurrency": false },
-    { "series": 0, "color": "#7b1fa2", "foreignCurrency": false }
+    { "series": 2, "color": "#f59e0b", "foreignCurrency": false },
+    { "series": 0, "color": "#9a89cf", "foreignCurrency": false }
   ]
 }

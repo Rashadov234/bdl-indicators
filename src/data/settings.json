@@ -3,7 +3,7 @@
   "baselineYear": 2018,
   "firstYear": "auto",
   "lastYear": "auto",
-  "seriesColors": ["#0c9fc1", "#7b1fa2", "#e65100", "#1b8a4e", "#1e3a5f", "#c62828"],
+  "seriesColors": ["#0c9fc1", "#9a89cf", "#f59e0b", "#57b384", "#1e3a5f", "#df8080"],
   "chapters": [
     { "id": "economy", "label": "Real economy" },
     { "id": "banks", "label": "Bank deposits" },

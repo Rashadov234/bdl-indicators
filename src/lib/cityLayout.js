@@ -76,7 +76,7 @@ const SHIP_POSITIONS = [
   [470, 288, 0.9],
 ];
 
-export const CONTAINER_COLORS = ['#e65100', '#0c9fc1', '#d9a21b', '#c62828', '#1b8a4e'];
+export const CONTAINER_COLORS = ['#f59e0b', '#0c9fc1', '#dda85c', '#df8080', '#57b384'];
 
 /** Light ripples on the sea. */
 const RIPPLES = Array.from({ length: 14 }, (_, k) => ({

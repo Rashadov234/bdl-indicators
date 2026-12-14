@@ -17,18 +17,20 @@
   font-size: clamp(22px, 2.6vw, 28px);
 }
 .snapshot-header h2 span {
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 .snapshot-header p {
   margin: 0;
   max-width: 60ch;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 /* ---- City scene ---------------------------------------------------------- */
 .city-frame {
-  background: linear-gradient(180deg, #ffffff 0%, var(--tint) 55%, var(--accent-soft) 100%);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  background: linear-gradient(180deg, var(--tint) 0%, #ffffff 100%);
+  border: 0.8px solid var(--line);
+  border-radius: 16px;
   overflow: hidden;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
@@ -113,7 +115,7 @@
   gap: 10px;
 }
 .reading-card {
-  border: 1px solid var(--line);
+  border: 0.8px solid var(--line);
   background: #fff;
   border-radius: 12px;
   padding: 8px 12px;
@@ -130,19 +132,19 @@
 }
 .reading-label {
   display: block;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .reading-value {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--navy);
 }
 .reading-bar {
   display: block;
   height: 5px;
   border-radius: 3px;
-  background: var(--accent-soft);
+  background: var(--line);
   margin-top: 5px;
   overflow: hidden;
 }

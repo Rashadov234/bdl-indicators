@@ -45,7 +45,7 @@
 }
 .race-track {
   height: 26px;
-  background: var(--accent-soft);
+  background: var(--line);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -86,7 +86,7 @@
   flex: 1;
   border: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--gold) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 30%, transparent);
   border-radius: 4px 4px 0 0;
   transition:
     height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -94,7 +94,7 @@
   min-height: 2px;
 }
 .gold-bars button.is-current {
-  background: var(--gold);
+  background: linear-gradient(180deg, var(--gold), var(--gold-light));
 }
 .gold-axis {
   display: flex;

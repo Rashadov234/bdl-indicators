@@ -18,6 +18,7 @@
 }
 .fuel-pump-display h3 {
   font-size: 24px;
+  color: #fff;
 }
 /* Pills on the dark background */
 .fuel-pump-display .pill {
@@ -26,9 +27,10 @@
   color: #fff;
 }
 .fuel-pump-display .pill.is-active {
-  background: #ffd76a;
-  color: var(--ink);
-  border-color: #ffd76a;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+  box-shadow: none;
 }
 .pump-screen {
   background: #071423;
@@ -47,7 +49,7 @@
   display: flex;
   font-size: clamp(32px, 5vw, 48px);
   font-weight: 900;
-  color: #ffd76a;
+  color: var(--gold-light);
   height: 1.2em;
   line-height: 1.2em;
   overflow: hidden;
@@ -109,7 +111,7 @@
 .year-end-track {
   height: 14px;
   border-radius: 7px;
-  background: var(--accent-soft);
+  background: var(--line);
   overflow: hidden;
 }
 .year-end-track i {

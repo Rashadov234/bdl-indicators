@@ -52,7 +52,7 @@ export default function BalanceScale() {
         {row ? (
           <>
             {year}: {gap > 0 ? 'liabilities exceed assets by' : 'assets exceed liabilities by'}{' '}
-            <span style={{ color: gap > 0 ? 'var(--red)' : 'var(--green)' }}>{formatUsdBillions(Math.abs(gap))}</span>
+            <span style={{ color: gap > 0 ? 'var(--red-ink)' : 'var(--green)' }}>{formatUsdBillions(Math.abs(gap))}</span>
           </>
         ) : (
           `No data for ${year}`

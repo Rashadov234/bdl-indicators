@@ -104,7 +104,7 @@ const Skyline = memo(function Skyline({ layout, litShare }) {
       <defs>
         <linearGradient id="sea" x2="0" y2="1">
           {/* Sea: the brand blues, light at the quay to deep at the bottom */}
-          <stop offset="0" stopColor="#57b0c6" />
+          <stop offset="0" stopColor="#5bb2c6" />
           <stop offset="1" stopColor="#0a7f9c" />
         </linearGradient>
       </defs>
@@ -198,7 +198,7 @@ function CraneLoad({ building, index, visible }) {
     >
       <svg viewBox="0 0 8 25" aria-hidden="true">
         <line x1="4" y1="0" x2="4" y2="19" stroke="#cfd8e3" strokeWidth=".8" />
-        <rect x="0" y="19" width="8" height="6" fill="#e65100" />
+        <rect x="0" y="19" width="8" height="6" fill="#f59e0b" />
       </svg>
     </div>
   );
@@ -231,10 +231,10 @@ function Ship({ ship, index, visible }) {
         {/* Bridge, windows and funnel */}
         <rect x="88" y="-26" width="14" height="26" fill="#e8eef5" />
         <rect x="90" y="-22" width="10" height="4" fill="#0b2a44" />
-        <rect x="94" y="-34" width="5" height="8" fill="#c62828" />
+        <rect x="94" y="-34" width="5" height="8" fill="#df8080" />
         {/* Hull, waterline stripe and wake */}
         <path d="M0 0h116l-14 16H10z" fill="#dfe8f1" />
-        <path d="M4 6h108l-4 5H8z" fill="#c62828" />
+        <path d="M4 6h108l-4 5H8z" fill="#df8080" />
         <rect x="6" y="18" width="100" height="2" rx="1" fill="#fff" opacity=".12" />
       </svg>
     </div>

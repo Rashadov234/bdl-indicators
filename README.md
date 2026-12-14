@@ -241,7 +241,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
   "baselineYear": 2018,
   "firstYear": "auto",
   "lastYear": "auto",
-  "seriesColors": ["#0c9fc1", "#7b1fa2", "#e65100", "#1b8a4e", "#1e3a5f", "#c62828"],
+  "seriesColors": ["#0c9fc1", "#9a89cf", "#f59e0b", "#57b384", "#1e3a5f", "#df8080"],
   "chapters": [
     { "id": "economy", "label": "Real economy" },
     { "id": "banks", "label": "Bank deposits" },
@@ -342,8 +342,8 @@ The chapter title ("Ten gauges…") follows the number of tiles.
   "categories": [
     { "series": 3, "color": "#0c9fc1", "foreignCurrency": true },
     { "series": 1, "color": "#1e3a5f", "foreignCurrency": true },
-    { "series": 2, "color": "#e65100", "foreignCurrency": false },
-    { "series": 0, "color": "#7b1fa2", "foreignCurrency": false }
+    { "series": 2, "color": "#f59e0b", "foreignCurrency": false },
+    { "series": 0, "color": "#9a89cf", "foreignCurrency": false }
   ]
 }
 ```
@@ -379,7 +379,7 @@ It then appears in "All indicators" with its own chart. To also show it as a til
 
 **Change the official exchange rate.** Append `{ "from": "YYYY-MM", "rate": 123456 }` to `exchange-rates.json`.
 
-**Change colours or fonts.** Colours are CSS variables at the top of `src/styles/base.css`; chart line colours are in `settings.json`.
+**Change colours or fonts.** The page uses the Monaqasa theme (monaqasa.org's palette). Its colours are CSS variables at the top of `src/styles/base.css`; chart line colours are in `settings.json`, deposit category colours in `config/deposit-categories.json`, and the city's container colours in `src/lib/cityLayout.js`.
 
 ## Conventions
 

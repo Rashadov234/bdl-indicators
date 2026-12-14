@@ -23,8 +23,8 @@ export default function GoldBars() {
     <div className="card gold-card">
       <div>
         <svg className="gold-ingot" viewBox="0 0 120 70" aria-hidden="true">
-          <path d="M20 20h80l18 44H2z" fill="#d9a21b" />
-          <path d="M28 24h64l12 34H16z" fill="#f2c94c" />
+          <path d="M20 20h80l18 44H2z" fill="var(--gold)" />
+          <path d="M28 24h64l12 34H16z" fill="var(--gold-light)" />
           <path d="M34 28h30l-4 8H30z" fill="#fff6" />
         </svg>
         <h3>BDL's gold</h3>
