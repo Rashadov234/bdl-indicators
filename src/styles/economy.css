@@ -112,7 +112,7 @@
 @media (hover: hover) {
   .tile:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 34px #14243a22;
+    box-shadow: 0 14px 34px rgb(var(--shadow-color) / 0.13);
   }
 }
 @media (max-width: 600px) {

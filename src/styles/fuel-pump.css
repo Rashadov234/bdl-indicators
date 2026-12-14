@@ -27,7 +27,7 @@
 }
 .fuel-pump-display .pill.is-active {
   background: #ffd76a;
-  color: #14243a;
+  color: var(--ink);
   border-color: #ffd76a;
 }
 .pump-screen {

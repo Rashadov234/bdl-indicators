@@ -6,7 +6,8 @@
   z-index: 20;
   background: color-mix(in srgb, var(--page) 88%, transparent);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
+  box-shadow: 0 3px 14px rgb(var(--shadow-color) / 0.06);
 }
 .chapter-bar .container {
   display: flex;
@@ -80,7 +81,7 @@
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: #fff;
   display: grid;
   place-items: center;

@@ -1,23 +1,29 @@
 /* Global colours, reset, and building blocks shared by every section:
    .container, .card, .pill, .note */
 
+/* Palette follows monaqasa.org (Gherbal's public-procurement platform):
+   navy and teal-blue accent, slate greys, pale blue tints. */
 :root {
   color-scheme: only light;
   --navy: #1e3a5f;
   --accent: #0c9fc1;
+  --accent-light: #57b0c6; /* end colour of the accent gradient */
+  --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* primary buttons */
   --accent-ink: #0a7284; /* accent dark enough for text */
-  --accent-soft: #e3f3f7; /* pale accent for backgrounds and bar tracks */
+  --accent-soft: #e8f4f8; /* pale accent for backgrounds and bar tracks */
   --page: #fff;
-  --tint: #f4f8fb;
+  --tint: #f8fbfc;
   --surface: #fff;
-  --ink: #14243a;
-  --muted: #66768c;
-  --line: #e2ebf3;
+  --ink: #1e3a5f; /* main text: headings and figures */
+  --muted: #64748b; /* secondary text */
+  --line: #e3ebf1;
+  --line-soft: #eef2f6;
   --red: #c62828;
   --green: #1b8a4e;
   --orange: #e65100;
   --gold: #d9a21b;
-  --shadow: 0 1px 2px #14243a14, 0 8px 24px #14243a10;
+  --shadow-color: 16 24 40; /* rgb of every shadow */
+  --shadow: 0 1px 3px rgb(var(--shadow-color) / 0.05), 0 3px 14px rgb(var(--shadow-color) / 0.06);
 }
 
 * {
@@ -103,7 +109,7 @@ input[type='range'] {
   transform: scale(0.95);
 }
 .pill.is-active {
-  background: var(--accent);
+  background: var(--accent-gradient);
   border-color: var(--accent);
   color: #fff;
 }
