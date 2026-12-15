@@ -1,6 +1,6 @@
-/* Sticky bar with the play button and the year slider (ChapterBar.jsx) */
+/* Sticky bar with the play button and the year slider (YearBar.jsx) */
 
-.chapter-bar {
+.year-bar {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -9,20 +9,14 @@
   border-bottom: 0.8px solid var(--line);
   box-shadow: var(--shadow-nav);
 }
-.chapter-bar .container {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
+.year-bar .container {
   padding-block: 10px;
 }
 
-/* ---- Year control -------------------------------------------------------- */
 .year-control {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex: 1 1 300px;
 }
 .year-control output {
   font-size: 34px;
@@ -60,7 +54,7 @@
 
 /* Phones: a smaller year number */
 @media (max-width: 640px) {
-  .chapter-bar .container {
+  .year-bar .container {
     padding-block: 6px;
   }
   .year-control {

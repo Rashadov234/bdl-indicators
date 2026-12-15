@@ -2,7 +2,7 @@ import { usePage } from '../context/PageContext.jsx';
 import HEADLINE_FIGURES from '../data/config/headline-figures.json';
 import { getYearlyVariant, INDICATORS, yearSpan } from '../data/indicators.js';
 import { formatUsdBillions, percentChange, signed } from '../lib/format.js';
-import { scrollToChapterBar } from '../lib/scroll.js';
+import { scrollToYearBar } from '../lib/scroll.js';
 import { selectValue } from '../lib/selectors.js';
 
 /** Turns "first" / "latest" / 2018 into a yearly row of the indicator. */
@@ -42,9 +42,9 @@ const span = yearSpan();
 export default function Hero() {
   const { chapter, goToChapter } = usePage();
 
-  const openChapter = (chapter) => {
-    goToChapter(chapter);
-    scrollToChapterBar();
+  const openChapter = (id) => {
+    goToChapter(id);
+    scrollToYearBar();
   };
 
   return (

@@ -35,9 +35,9 @@ Then open the address Vite prints (usually http://localhost:5173).
 The page is one React app. One piece of shared state drives everything: **the chosen year**.
 
 ```
-Hero               title + three headline figures (one per chapter)
+Hero               title + three headline cards (one per chapter)  ← picks the chapter
 Snapshot           city scene + reading cards for the chosen year
-ChapterBar         sticky tabs + year slider + play button   ← changes the year
+YearBar            sticky year slider + play button               ← changes the year
 Chapters (one shown at a time)
   Real economy       ten pictogram tiles + "At the pump" fuel card
   Bank deposits      100-coin waffle of deposits
@@ -52,11 +52,11 @@ ChartModal         chart pop-up, opened from almost anything clickable
 | --- | --- | --- |
 | `useYear()` | `{ year, setYear, isPlaying, togglePlay }` | Anything drawn for the chosen year |
 | `useSliderYear()` | the year exactly as the slider shows it | Only the slider and its label |
-| `usePage()` | `{ chapter, previousChapter, chapterVisit, goToChapter }` | Chapter tabs and chapter animations |
+| `usePage()` | `{ chapter, previousChapter, chapterVisit, goToChapter }` | The hero cards and chapter animations |
 | `useChart()` | `{ chart, closeChart }` | Only the chart pop-up itself |
 | `useOpenChart()` | `openChart(id, origin, delayMs)` (never changes) | Anything that opens a chart |
 
-The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the chapter tabs, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
+The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the hero cards, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
 
 Only the active chapter is rendered. Switching chapters therefore resets a chapter's local state, such as the fuel picked in the fuel pump.
 
@@ -79,13 +79,14 @@ src/
   context/PageContext.jsx     Shared state (year, player, chapter, chart pop-up)
 
   components/
-    Hero.jsx                  Title banner; computes the headline figures from JSON
+    Hero.jsx                  Title banner; computes the headline cards from JSON. The cards are
+                              also the chapter switcher (the chosen one is highlighted).
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
       CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
                               The skyline is static SVG; each moving piece is its own small element
                               animated with CSS transforms (GPU-run), paused while off screen.
-    ChapterBar.jsx            Sticky chapter tabs, year slider and play button
+    YearBar.jsx               Sticky year slider and play button
     ChapterSection.jsx        Wrapper that shows one chapter at a time and animates it in
     economy/
       EconomyChapter.jsx      The pictogram tiles and "rank by distance from peak"
@@ -113,7 +114,7 @@ src/
     currency.js               Official lira/dollar rates, conversion, rate sentences
     format.js                 Number formatting (15.2K, $96.9bn, +12, "six")
     cityLayout.js             Fixed (seeded) layout of the city scene drawing
-    scroll.js                 Scrolling to the chapter bar
+    scroll.js                 Scrolling to the year bar
 
   constants/
     settings.js               Values from settings.json, plus the computed year-slider range
@@ -145,9 +146,9 @@ src/data/
   indicators/<id>.json            one file per indicator: metadata + all its figures
   sections.json                   sections, and the order of indicators in each
   exchange-rates.json             BDL official lira/dollar rate history
-  settings.json                   page settings (years, colours, chapter tabs)
+  settings.json                   page settings (years, colours, chapters)
   config/
-    headline-figures.json         the three figures in the hero
+    headline-figures.json         the three cards in the hero (one per chapter)
     snapshot-readings.json        the cards under the city scene
     economy-tiles.json            the pictogram tiles of "Real economy"
     deposit-categories.json       the coin categories of "Bank deposits"
@@ -243,9 +244,9 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
   "lastYear": "auto",
   "seriesColors": ["#0c9fc1", "#9a89cf", "#f59e0b", "#57b384", "#1e3a5f", "#df8080"],
   "chapters": [
-    { "id": "economy", "label": "Real economy" },
-    { "id": "banks", "label": "Bank deposits" },
-    { "id": "balance-sheet", "label": "BDL balance sheet" }
+    { "id": "economy" },
+    { "id": "banks" },
+    { "id": "balance-sheet" }
   ]
 }
 ```
@@ -256,7 +257,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
 | `baselineYear` | Year the "+12% vs 2018" badges compare with. |
 | `firstYear`, `lastYear` | Range of the year slider. `"auto"` = the years covered by the snapshot readings' yearly data, so adding a year there extends the slider. A number fixes it. |
 | `seriesColors` | Line colours in charts, in series order. |
-| `chapters` | Chapter tabs. `id` is also the URL hash (`#banks`); the three ids match the chapter components, so only `label` should be changed. |
+| `chapters` | The chapters, in order. `id` is also the URL hash (`#banks`) and matches a chapter component, so don't change it. A chapter's name on the page is the `label` of its card in `config/headline-figures.json`. |
 
 ### Value selectors (used by the config files)
 
@@ -271,7 +272,7 @@ The config files say which number to read from an indicator's rows with a `value
 
 The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 
-### `config/headline-figures.json`: the hero figures
+### `config/headline-figures.json`: the hero cards
 
 ```json
 {
@@ -286,7 +287,8 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 }
 ```
 
-- `chapter`: the chapter opened when the figure is clicked.
+- `chapter`: the chapter the card opens. The cards are the only chapter switcher, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
+- `label`: the card's title, which is also the chapter's name.
 - `kind: "change"`: shows the % change of `value` between years `from` and `to`.
 - `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
 - Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.

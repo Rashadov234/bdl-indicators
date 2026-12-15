@@ -26,5 +26,5 @@ export const START_YEAR = Math.min(Math.max(SETTINGS.startYear, FIRST_YEAR), LAS
 /** Year the "vs 2018" badges compare with: the last year before the crisis. */
 export const BASELINE_YEAR = SETTINGS.baselineYear;
 
-/** Chapter tabs, in order: { id, label }. The id is also the URL hash (#banks). */
+/** Chapters, in order: { id }. The id is also the URL hash (#banks); each one is opened by a hero card. */
 export const CHAPTERS = SETTINGS.chapters;

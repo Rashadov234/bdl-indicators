@@ -1,4 +1,5 @@
-/* Hero banner: title, intro and one headline figure per chapter (Hero.jsx).
+/* Hero banner: title, intro and one headline card per chapter (Hero.jsx).
+   The cards are also the chapter switcher; the chosen one gets .is-active.
    Styled like Monaqasa's page header: a navy strip on top, then a light,
    washed background. */
 
@@ -110,13 +111,10 @@
 
 @media (hover: hover) {
   .headline-figure:hover {
-    box-shadow: var(--accent-glow);
     transform: translateY(-3px);
   }
-  .headline-figure.is-active:hover {
-    box-shadow:
-      0 0 0 1px var(--accent),
-      var(--accent-glow);
+  .headline-figure:not(.is-active):hover {
+    box-shadow: var(--accent-glow);
   }
 }
 

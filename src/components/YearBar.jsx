@@ -1,17 +1,17 @@
 import { FIRST_YEAR, LAST_YEAR } from '../constants/settings.js';
 import { useSliderYear, useYear } from '../context/PageContext.jsx';
-import { CHAPTER_BAR_ID } from '../lib/scroll.js';
+import { YEAR_BAR_ID } from '../lib/scroll.js';
 
 const PLAY_ICON = 'M7 4l13 8-13 8z';
 const PAUSE_ICON = 'M6 4h4v16H6zm8 0h4v16h-4z';
 
-/** Sticky bar with the play button and the year slider. Chapters are picked from the hero cards. */
-export default function ChapterBar() {
+/** Sticky bar with the play button and the year slider. (Chapters are picked from the hero cards.) */
+export default function YearBar() {
   const { setYear, isPlaying, togglePlay } = useYear();
   const year = useSliderYear(); // follows the slider instantly, ahead of the visuals
 
   return (
-    <nav className="chapter-bar" id={CHAPTER_BAR_ID}>
+    <nav className="year-bar" id={YEAR_BAR_ID}>
       <div className="container">
         <div className="year-control">
           <button className="play-button" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play years'}>

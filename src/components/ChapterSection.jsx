@@ -6,7 +6,7 @@ const chapterOrder = CHAPTERS.map((chapter) => chapter.id);
 
 /**
  * Wrapper for one chapter. Only the active chapter is shown; it slides in from
- * the right, or from the left when moving back to an earlier tab. The content
+ * the right, or from the left when moving back to an earlier chapter. The content
  * of hidden chapters is not rendered at all, so year changes don't spend time
  * on chapters nobody can see.
  */
@@ -17,7 +17,7 @@ export default function ChapterSection({ id, children }) {
   const comesFromLeft =
     isActive && previousChapter != null && chapterOrder.indexOf(id) < chapterOrder.indexOf(previousChapter);
 
-  // Replay the entrance animation on every visit, even to the same tab.
+  // Replay the entrance animation on every visit, even to the same chapter.
   useLayoutEffect(() => {
     const section = sectionRef.current;
     if (!isActive || !section) return;

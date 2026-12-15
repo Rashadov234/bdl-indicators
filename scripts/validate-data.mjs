@@ -114,7 +114,14 @@ if (settings) {
 }
 const chapterIds = new Set((settings?.chapters ?? []).map((c) => c.id));
 
-(readJson('config/headline-figures.json') ?? []).forEach((figure, i) => {
+const headlineFigures = readJson('config/headline-figures.json') ?? [];
+// The hero cards are the only way to switch chapters, so each chapter needs exactly one.
+for (const id of chapterIds) {
+  const count = headlineFigures.filter((figure) => figure.chapter === id).length;
+  if (count !== 1) fail('config/headline-figures.json', `chapter "${id}" needs exactly one figure (found ${count})`);
+}
+
+headlineFigures.forEach((figure, i) => {
   const where = `config/headline-figures.json item ${i + 1}`;
   if (!chapterIds.has(figure.chapter)) fail(where, `chapter "${figure.chapter}" is not in settings.json`);
   if (!checkIndicator(where, figure.indicator)) return;

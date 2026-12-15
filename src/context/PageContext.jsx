@@ -82,7 +82,7 @@ export function PageProvider({ children }) {
   // ---- Chapters ------------------------------------------------------------
   const [chapter, setChapter] = useState(chapterFromHash);
   const [previousChapter, setPreviousChapter] = useState(null);
-  // Counts every chapter switch, so re-selecting the same tab replays its entrance.
+  // Counts every chapter switch, so re-selecting the same chapter replays its entrance.
   const [chapterVisit, setChapterVisit] = useState(0);
   const chapterRef = useRef(chapter);
 

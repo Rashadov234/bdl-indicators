@@ -6,7 +6,7 @@ main.container {
 }
 
 /* Only the active chapter is shown; it slides in from the right,
-   or from the left (.from-left) when going back to an earlier tab. */
+   or from the left (.from-left) when going back to an earlier chapter. */
 .chapter {
   display: none;
 }
