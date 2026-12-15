@@ -56,8 +56,7 @@ export default function Hero() {
         <h1>Lebanon's economy, as BDL counts it</h1>
         <p>
           Three decades of Banque du Liban figures, from power stations, the airport and the port to bank deposits and
-          BDL's own balance sheet. Drag the year and the city follows: its lights, planes, ships and cranes all move
-          with the data.
+          BDL's own balance sheet.
         </p>
         {/* The cards double as the chapter switcher: the active one is highlighted. */}
         <div className="headline-figures">
