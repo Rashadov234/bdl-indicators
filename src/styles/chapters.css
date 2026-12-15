@@ -1,7 +1,8 @@
 /* Chapter wrapper shared by the three chapters (ChapterSection.jsx) and their header */
 
-main {
-  padding: 28px 0 40px;
+/* `main.container`: .container sets `padding: 0 20px`, so only the block padding is set here. */
+main.container {
+  padding-block: 40px 48px;
 }
 
 /* Only the active chapter is shown; it slides in from the right,
@@ -55,7 +56,7 @@ main {
 }
 
 @media (max-width: 600px) {
-  main {
-    padding-top: 20px;
+  main.container {
+    padding-top: 28px;
   }
 }
