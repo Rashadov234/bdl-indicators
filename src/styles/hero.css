@@ -61,6 +61,7 @@
   min-height: 44px;
   transition:
     background 0.2s,
+    border-color 0.2s,
     box-shadow 0.2s,
     transform 0.2s;
 }
@@ -79,6 +80,13 @@
 }
 .headline-figure:nth-child(4) {
   --strip: var(--orange);
+}
+/* The chosen chapter: accent frame and glow */
+.headline-figure.is-active {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--accent-glow);
 }
 .headline-figure:active {
   background: var(--tint);
@@ -104,6 +112,11 @@
   .headline-figure:hover {
     box-shadow: var(--accent-glow);
     transform: translateY(-3px);
+  }
+  .headline-figure.is-active:hover {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      var(--accent-glow);
   }
 }
 

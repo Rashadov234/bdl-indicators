@@ -10,9 +10,9 @@ import { PageProvider } from './context/PageContext.jsx';
 
 /**
  * Page layout, top to bottom:
- *   Hero          – title and one headline figure per chapter
+ *   Hero          – title and one headline card per chapter (also the chapter switcher)
  *   Snapshot      – city scene + reading cards for the chosen year
- *   ChapterBar    – sticky tabs and the year slider that drives everything
+ *   ChapterBar    – sticky year slider that drives everything
  *   3 chapters    – real economy, bank deposits, BDL balance sheet (one shown at a time)
  *   AllIndicators – index of every indicator
  *   ChartModal    – chart pop-up opened from any card, chip or list item

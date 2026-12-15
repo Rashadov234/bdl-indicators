@@ -40,7 +40,7 @@ const headlines = HEADLINE_FIGURES.map((figure) => ({ ...figure, ...computeFigur
 const span = yearSpan();
 
 export default function Hero() {
-  const { goToChapter } = usePage();
+  const { chapter, goToChapter } = usePage();
 
   const openChapter = (chapter) => {
     goToChapter(chapter);
@@ -59,9 +59,15 @@ export default function Hero() {
           BDL's own balance sheet. Drag the year and the city follows: its lights, planes, ships and cranes all move
           with the data.
         </p>
+        {/* The cards double as the chapter switcher: the active one is highlighted. */}
         <div className="headline-figures">
           {headlines.map((figure) => (
-            <button key={figure.chapter} className="headline-figure" onClick={() => openChapter(figure.chapter)}>
+            <button
+              key={figure.chapter}
+              className={`headline-figure${figure.chapter === chapter ? ' is-active' : ''}`}
+              aria-pressed={figure.chapter === chapter}
+              onClick={() => openChapter(figure.chapter)}
+            >
               <span className="headline-figure-label">{figure.label}</span>
               <b className="headline-figure-value">{figure.value}</b>
               <small className="headline-figure-caption">{figure.caption}</small>
