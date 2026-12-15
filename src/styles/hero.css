@@ -27,8 +27,8 @@
 }
 .hero h1 {
   font-size: clamp(30px, 5vw, 50px);
-  max-width: 16ch;
   color: var(--navy);
+  text-wrap: balance; /* if it must wrap on narrow screens, split it evenly */
 }
 .hero p {
   max-width: 60ch;
