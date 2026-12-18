@@ -40,6 +40,7 @@ const span = yearSpan();
 
 /** Intro under a sub page's title. The main page's intro is in the component below. */
 const SUB_PAGE_INTROS = {
+  fuel: 'Official pump prices of octane, diesel and gas, from every weekly price notice.',
   banks: 'Deposits in Lebanese commercial banks, split by currency and by who holds them, year by year.',
   'balance-sheet': "Banque du Liban's own assets and liabilities: the gap between them, its cash and its gold.",
 };
@@ -47,7 +48,7 @@ const SUB_PAGE_INTROS = {
 /**
  * Page banner. On the main page (real economy) it carries the site title; on a
  * sub page, a link back to the main page and the sub page's name. Both show the
- * headline cards, which link to the three pages (the current one is highlighted).
+ * headline cards, which link to the pages (the current one is highlighted).
  */
 export default function Hero() {
   const { page } = usePage();
@@ -90,6 +91,15 @@ export default function Hero() {
               <span className="headline-figure-label">{figure.label}</span>
               <b className="headline-figure-value">{figure.value}</b>
               <small className="headline-figure-caption">{figure.caption}</small>
+              <span className="headline-figure-cta">
+                {figure.chapter === page ? (
+                  'You are here'
+                ) : (
+                  <>
+                    Open page <span className="headline-figure-arrow">→</span>
+                  </>
+                )}
+              </span>
             </a>
           ))}
         </nav>

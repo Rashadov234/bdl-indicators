@@ -10,6 +10,16 @@
     "caption": "electricity, {from} → {to}"
   },
   {
+    "chapter": "fuel",
+    "label": "Fuel prices",
+    "indicator": "octane-gas-diesel-prices",
+    "kind": "change",
+    "value": { "series": 1 },
+    "from": "first",
+    "to": "latest",
+    "caption": "octane 95 in lira, {from} → {to}"
+  },
+  {
     "chapter": "banks",
     "label": "Bank deposits",
     "indicator": "deposits-in-lebanese-commercial-banks",

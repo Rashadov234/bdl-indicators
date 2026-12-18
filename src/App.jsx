@@ -3,35 +3,40 @@ import BalanceSheetChapter from './components/balance-sheet/BalanceSheetChapter.
 import BanksChapter from './components/banks/BanksChapter.jsx';
 import ChartModal from './components/chart/ChartModal.jsx';
 import EconomyChapter from './components/economy/EconomyChapter.jsx';
+import FuelChapter from './components/fuel/FuelChapter.jsx';
 import Hero from './components/Hero.jsx';
 import Snapshot from './components/snapshot/Snapshot.jsx';
 import YearBar from './components/YearBar.jsx';
 import { MAIN_PAGE, PageProvider, usePage } from './context/PageContext.jsx';
 
-/** Content of each sub page, by page id (the URL hash). */
+/**
+ * Each sub page, by page id (the URL hash): its content, and whether it shows
+ * the year bar (the fuel page has its own weekly slider instead).
+ */
 const SUB_PAGES = {
-  banks: BanksChapter,
-  'balance-sheet': BalanceSheetChapter,
+  fuel: { Content: FuelChapter, yearBar: false },
+  banks: { Content: BanksChapter, yearBar: true },
+  'balance-sheet': { Content: BalanceSheetChapter, yearBar: true },
 };
 
 /**
  * Main page (opens first, no hash):
  *   Hero – Snapshot – YearBar – real economy – AllIndicators
- * Sub pages (#banks, #balance-sheet):
- *   Hero (with a link back) – YearBar – the page's chapter
+ * Sub pages (#fuel, #banks, #balance-sheet):
+ *   Hero (with a link back) – YearBar (not on #fuel) – the page's chapter
  * The chosen year is shared, so it carries over between pages.
  */
 function CurrentPage() {
   const { page } = usePage();
   const isMain = page === MAIN_PAGE;
-  const SubPage = SUB_PAGES[page];
+  const subPage = SUB_PAGES[page];
 
   // `key` remounts the page on every switch, which replays its entrance animation.
   return (
     <div key={page} className="page">
       <Hero />
       {isMain && <Snapshot />}
-      <YearBar />
+      {(isMain || subPage.yearBar) && <YearBar />}
       <main className="container">
         {isMain ? (
           <>
@@ -39,7 +44,7 @@ function CurrentPage() {
             <AllIndicators />
           </>
         ) : (
-          <SubPage />
+          <subPage.Content />
         )}
       </main>
     </div>

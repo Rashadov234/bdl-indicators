@@ -133,7 +133,30 @@
   color: var(--muted);
 }
 
+/* Call to action at the foot of each card, so the cards read as links */
+.headline-figure-cta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 0.8px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.headline-figure-arrow {
+  transition: transform 0.2s;
+}
+.headline-figure.is-active .headline-figure-cta {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 @media (hover: hover) {
+  .headline-figure:hover .headline-figure-arrow {
+    transform: translateX(4px);
+  }
   .headline-figure:hover {
     transform: translateY(-3px);
   }

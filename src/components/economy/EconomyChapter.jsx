@@ -5,7 +5,6 @@ import ECONOMY_TILES from '../../data/config/economy-tiles.json';
 import { getYearlySeries } from '../../data/indicators.js';
 import { numberWord } from '../../lib/format.js';
 import ChapterSection from '../ChapterSection.jsx';
-import FuelPump from './FuelPump.jsx';
 import IndicatorTile from './IndicatorTile.jsx';
 
 /** Tiles from src/data/config/economy-tiles.json, with yearly values, peak and peak year attached. */
@@ -85,8 +84,6 @@ export default function EconomyChapter() {
           <IndicatorTile key={id} tile={tilesById[id]} ref={(el) => (tileRefs.current[id] = el)} />
         ))}
       </div>
-
-      <FuelPump />
     </ChapterSection>
   );
 }

@@ -6,6 +6,7 @@
   "seriesColors": ["#0c9fc1", "#9a89cf", "#f59e0b", "#57b384", "#1e3a5f", "#df8080"],
   "chapters": [
     { "id": "economy" },
+    { "id": "fuel" },
     { "id": "banks" },
     { "id": "balance-sheet" }
   ]

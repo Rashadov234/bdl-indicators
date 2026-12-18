@@ -38,19 +38,24 @@ The site has one main page and two sub pages, chosen by the URL hash:
 
 ```
 Main page: Real economy (/, opens first)
-  Hero             title + three headline cards, which link to the three pages
+  Hero             title + one headline card per page; the cards link to the pages
   Snapshot         city scene + reading cards for the chosen year
   YearBar          sticky year slider + play button          ← changes the year
-  Real economy     ten pictogram tiles + "At the pump" fuel card
+  Real economy     ten pictogram tiles
   AllIndicators    index of every indicator
 
+Sub page: Fuel prices (#fuel)
+  Hero             "← Real economy" link, page title, the cards
+  At the pump      rolling price display, weekly-notice slider, year-end bars
+                   (no year bar: the card has its own weekly slider)
+
 Sub page: Bank deposits (#banks)
-  Hero             "← Real economy" link, page title, the three cards
+  Hero             "← Real economy" link, page title, the cards
   YearBar
   Bank deposits    100-coin waffle of deposits
 
 Sub page: BDL balance sheet (#balance-sheet)
-  Hero             "← Real economy" link, page title, the three cards
+  Hero             "← Real economy" link, page title, the cards
   YearBar
   BDL balance sheet  balance scale, cash race, gold bars, list of lines
 
@@ -69,7 +74,7 @@ ChartModal         chart pop-up on every page, opened from almost anything click
 
 The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the hero cards, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
 
-Pages are switched by plain links (`pageHref(id)` in `PageContext.jsx`: `#` for the main page, `#banks` for a sub page), so the browser's back button, bookmarks and "open in new tab" work. Only the current page is rendered, so leaving a page resets its local state, such as the fuel picked in the fuel pump. The chosen year is shared and carries over between pages.
+Pages are switched by plain links (`pageHref(id)` in `PageContext.jsx`: `#` for the main page, `#fuel`, `#banks` or `#balance-sheet` for a sub page), so the browser's back button, bookmarks and "open in new tab" work. Only the current page is rendered, so leaving a page resets its local state, such as the fuel picked in the fuel pump. The chosen year is shared and carries over between pages.
 
 Data flows one way:
 
@@ -91,7 +96,7 @@ src/
 
   components/
     Hero.jsx                  Page banner; computes the headline cards from JSON. The cards link
-                              to the three pages (the current one is highlighted). On a sub page
+                              to the pages (the current one is highlighted). On a sub page
                               it adds a link back to the main page.
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
@@ -103,6 +108,8 @@ src/
     economy/
       EconomyChapter.jsx      The pictogram tiles and "rank by distance from peak"
       IndicatorTile.jsx       One tile: ten icons, value, "vs 2018" badge, click ripple
+    fuel/
+      FuelChapter.jsx         The "Fuel prices" sub page
       FuelPump.jsx            Rolling price display, weekly-notice slider, year-end bars
     banks/
       BanksChapter.jsx        100-coin waffle, totals and the category legend
@@ -160,7 +167,7 @@ src/data/
   exchange-rates.json             BDL official lira/dollar rate history
   settings.json                   page settings (years, colours, chapters)
   config/
-    headline-figures.json         the three cards in the hero (one per chapter)
+    headline-figures.json         the hero cards (one per page)
     snapshot-readings.json        the cards under the city scene
     economy-tiles.json            the pictogram tiles of "Real economy"
     deposit-categories.json       the coin categories of "Bank deposits"
@@ -257,6 +264,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
   "seriesColors": ["#0c9fc1", "#9a89cf", "#f59e0b", "#57b384", "#1e3a5f", "#df8080"],
   "chapters": [
     { "id": "economy" },
+    { "id": "fuel" },
     { "id": "banks" },
     { "id": "balance-sheet" }
   ]
