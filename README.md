@@ -42,7 +42,6 @@ Main page: Real economy (/, opens first)
   Snapshot         city scene + reading cards for the chosen year
   YearBar          sticky year slider + play button          ← changes the year
   Real economy     ten pictogram tiles
-  AllIndicators    index of every indicator
 
 Sub page: Fuel prices (#fuel)
   Hero             "← Real economy" link, page title, the cards
@@ -119,7 +118,6 @@ src/
       BalanceScale.jsx        Assets vs liabilities scale that tips with the data
       CashRace.jsx            Lira cash vs BDL's foreign currency bars
       GoldBars.jsx            BDL's gold in dollars, one bar per year
-    AllIndicators.jsx         Index of every indicator, grouped by section
     chart/
       ChartModal.jsx          Chart pop-up: yearly/monthly/weekly, year menu, dollars, legend, stats
       LineChart.jsx           SVG line chart with tooltip (mouse hover, or tap/drag on touch)
@@ -150,7 +148,6 @@ src/
 | `INDICATORS` | Every indicator, in `sections.json` order |
 | `INDICATORS_BY_ID[id]` | One indicator |
 | `SECTIONS` | `[{ id, label }]` from `sections.json` |
-| `indicatorsInSection(sectionId)` | Indicators of one section |
 | `getYearlyVariant(id)` | The indicator's yearly `{ granularity, unit, series, rows }` |
 | `getDetailedVariant(id)` | Its monthly or weekly variant (undefined if it has none) |
 | `getYearlySeries(id, selector)` | `{ byYear: Map(year → value), peak }`, with values read by a selector |
@@ -240,7 +237,7 @@ Throughout the code, **series `i` is `row[i + 1]`**, because `row[0]` is the per
 ]
 ```
 
-The order here is the order of the "All indicators" list and of the balance-sheet chips. Every indicator file must be listed in exactly one section, the same one as its `section` field.
+A section's `label` is shown as the subtitle of its indicators' chart pop-ups. Every indicator file must be listed in exactly one section, the same one as its `section` field.
 
 ### `exchange-rates.json`: official lira/dollar rates
 
@@ -398,7 +395,7 @@ The cash-race card compares the two series. The "In 2020 … overtook" sentence 
 2. Add the id to its section's `indicators` list in `sections.json`.
 3. Run `npm run check-data`.
 
-It then appears in "All indicators" with its own chart. To also show it as a tile or a snapshot card, add an entry to `economy-tiles.json` or `snapshot-readings.json`.
+The page doesn't list indicators by itself, so a new one only appears once something links to it: add an entry to `economy-tiles.json` (a tile) or `snapshot-readings.json` (a snapshot card), or give it a card in a chapter component.
 
 **Change the official exchange rate.** Append `{ "from": "YYYY-MM", "rate": 123456 }` to `exchange-rates.json`.
 

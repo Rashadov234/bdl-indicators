@@ -1,4 +1,3 @@
-import AllIndicators from './components/AllIndicators.jsx';
 import BalanceSheetChapter from './components/balance-sheet/BalanceSheetChapter.jsx';
 import BanksChapter from './components/banks/BanksChapter.jsx';
 import ChartModal from './components/chart/ChartModal.jsx';
@@ -21,7 +20,7 @@ const SUB_PAGES = {
 
 /**
  * Main page (opens first, no hash):
- *   Hero – Snapshot – YearBar – real economy – AllIndicators
+ *   Hero – Snapshot – YearBar – real economy
  * Sub pages (#fuel, #banks, #balance-sheet):
  *   Hero (with a link back) – YearBar (not on #fuel) – the page's chapter
  * The chosen year is shared, so it carries over between pages.
@@ -38,14 +37,7 @@ function CurrentPage() {
       {isMain && <Snapshot />}
       {(isMain || subPage.yearBar) && <YearBar />}
       <main className="container">
-        {isMain ? (
-          <>
-            <EconomyChapter />
-            <AllIndicators />
-          </>
-        ) : (
-          <subPage.Content />
-        )}
+        {isMain ? <EconomyChapter /> : <subPage.Content />}
       </main>
     </div>
   );

@@ -9,7 +9,7 @@ import { selectValue } from '../lib/selectors.js';
 const files = import.meta.glob('./indicators/*.json', { eager: true, import: 'default' });
 const byId = Object.fromEntries(Object.values(files).map((indicator) => [indicator.id, indicator]));
 
-/** The sections, in the order the "All indicators" list shows them. */
+/** The sections (their label is the subtitle of a chart pop-up). */
 export const SECTIONS = SECTION_LIST.map(({ id, label }) => ({ id, label }));
 
 /** Every indicator listed in sections.json, section by section. */
@@ -53,9 +53,4 @@ export function yearSpan() {
     indicator.variants.flatMap((variant) => [variant.rows[0][0], variant.rows[variant.rows.length - 1][0]]),
   ).map((period) => Number(period.slice(0, 4)));
   return { first: Math.min(...years), last: Math.max(...years) };
-}
-
-/** Indicators of one section (section id from sections.json). */
-export function indicatorsInSection(sectionId) {
-  return INDICATORS.filter((indicator) => indicator.section === sectionId);
 }

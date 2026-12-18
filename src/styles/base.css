@@ -83,14 +83,12 @@ h3 {
 
 /* Section titles carry a short accent bar on their leading edge */
 .snapshot-header h2,
-.chapter-header h2,
-.all-indicators h2 {
+.chapter-header h2 {
   position: relative;
   padding-inline-start: 14px;
 }
 .snapshot-header h2::before,
-.chapter-header h2::before,
-.all-indicators h2::before {
+.chapter-header h2::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
