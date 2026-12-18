@@ -1,11 +1,14 @@
 import { useChartOpener } from '../../context/PageContext.jsx';
 import { indicatorsInSection } from '../../data/indicators.js';
 import ChapterSection from '../ChapterSection.jsx';
-import BalanceScale from './BalanceScale.jsx';
+import BalanceScale, { SCALE_INDICATOR } from './BalanceScale.jsx';
 import CashRace from './CashRace.jsx';
 import GoldBars from './GoldBars.jsx';
 
-const balanceSheetLines = indicatorsInSection('balance-sheet');
+// Left out of the list: the scale's own chart (it has an "Open full chart" button) and
+// total assets and total liabilities on their own, which that chart already shows.
+const HIDDEN_LINES = new Set([SCALE_INDICATOR, 'assets', 'liabilities']);
+const balanceSheetLines = indicatorsInSection('balance-sheet').filter((indicator) => !HIDDEN_LINES.has(indicator.id));
 
 /** "The hole in the balance sheet": scale, cash race, gold and every balance-sheet line. */
 export default function BalanceSheetChapter() {

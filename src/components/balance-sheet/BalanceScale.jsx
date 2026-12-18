@@ -1,9 +1,10 @@
-import { useYear } from '../../context/PageContext.jsx';
+import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions } from '../../lib/format.js';
 
-const assetsVsLiabilities = getYearlyVariant('assets-vs-liabilities'); // [year, assets, liabilities]
+export const SCALE_INDICATOR = 'assets-vs-liabilities';
+const assetsVsLiabilities = getYearlyVariant(SCALE_INDICATOR); // [year, assets, liabilities]
 
 const PIVOT = { x: 300, y: 90 };
 const PAN_DISTANCE = 210; // from the pivot to each pan's hook
@@ -15,6 +16,7 @@ const MAX_TILT_DEG = 16;
  */
 export default function BalanceScale() {
   const { year } = useYear();
+  const openChartOnClick = useChartOpener();
   const row = assetsVsLiabilities.rows.find((r) => Number(r[0]) === year);
 
   const assets = row ? lbpBillionsToUsdBillions(row[1], row[0]) : 0;
@@ -58,6 +60,10 @@ export default function BalanceScale() {
           `No data for ${year}`
         )}
       </div>
+
+      <button className="pill scale-chart-button" onClick={openChartOnClick(SCALE_INDICATOR)}>
+        Open full chart →
+      </button>
     </div>
   );
 }
