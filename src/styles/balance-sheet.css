@@ -108,19 +108,28 @@
   justify-content: space-between;
 }
 
-/* ---- Every balance-sheet line -------------------------------------------- */
+/* ---- Loans and deposits (BalanceLineCard.jsx) ---------------------------- */
 .balance-lines {
   margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.balance-line-card {
   padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.balance-lines .note {
-  margin-bottom: 10px;
+.balance-line-card .race-row + .race-row {
+  margin-top: 10px;
 }
-.balance-lines .pill {
-  font-size: 14px;
+.balance-line-total {
+  font-size: clamp(32px, 4.5vw, 44px);
 }
 
 @media (max-width: 860px) {
+  .balance-lines,
   .balance-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -133,7 +142,7 @@
 @media (max-width: 600px) {
   .cash-race,
   .gold-card,
-  .balance-lines {
+  .balance-line-card {
     padding: 16px;
   }
   .scale-caption {

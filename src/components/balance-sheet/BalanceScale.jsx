@@ -3,7 +3,7 @@ import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions } from '../../lib/format.js';
 
-export const SCALE_INDICATOR = 'assets-vs-liabilities';
+const SCALE_INDICATOR = 'assets-vs-liabilities';
 const assetsVsLiabilities = getYearlyVariant(SCALE_INDICATOR); // [year, assets, liabilities]
 
 const PIVOT = { x: 300, y: 90 };

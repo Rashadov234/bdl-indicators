@@ -57,7 +57,7 @@ Sub page: Bank deposits (#banks)
 Sub page: BDL balance sheet (#balance-sheet)
   Hero             "← Real economy" link, page title, the cards
   YearBar
-  BDL balance sheet  balance scale, cash race, gold bars, list of lines
+  BDL balance sheet  balance scale, cash race, gold bars, loans and deposits cards
 
 ChartModal         chart pop-up on every page, opened from almost anything clickable
 ```
@@ -114,7 +114,8 @@ src/
     banks/
       BanksChapter.jsx        100-coin waffle, totals and the category legend
     balance-sheet/
-      BalanceSheetChapter.jsx Chapter layout and the list of balance-sheet lines
+      BalanceSheetChapter.jsx Chapter layout
+      BalanceLineCard.jsx     Loans / deposits card: total, a bar per category, full-chart button
       BalanceScale.jsx        Assets vs liabilities scale that tips with the data
       CashRace.jsx            Lira cash vs BDL's foreign currency bars
       GoldBars.jsx            BDL's gold in dollars, one bar per year

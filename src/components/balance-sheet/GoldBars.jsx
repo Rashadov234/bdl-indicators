@@ -4,7 +4,7 @@ import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
 
-export const GOLD_INDICATOR = 'gold';
+const GOLD_INDICATOR = 'gold';
 
 /** BDL's gold in dollars at the official rate, one entry per year. */
 const goldByYear = getYearlyVariant(GOLD_INDICATOR).rows.map(([year, lbp]) => ({
