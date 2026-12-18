@@ -3,11 +3,20 @@ import { indicatorsInSection } from '../../data/indicators.js';
 import ChapterSection from '../ChapterSection.jsx';
 import BalanceScale, { SCALE_INDICATOR } from './BalanceScale.jsx';
 import CashRace from './CashRace.jsx';
-import GoldBars from './GoldBars.jsx';
+import GoldBars, { GOLD_INDICATOR } from './GoldBars.jsx';
 
-// Left out of the list: the scale's own chart (it has an "Open full chart" button) and
-// total assets and total liabilities on their own, which that chart already shows.
-const HIDDEN_LINES = new Set([SCALE_INDICATOR, 'assets', 'liabilities']);
+// Left out of the list: the charts of the scale and the gold card (each has its own
+// "Open full chart" button); total assets and total liabilities on their own, which
+// the scale's chart already shows; and the currency-in-circulation lines, which the
+// cash race covers.
+const HIDDEN_LINES = new Set([
+  SCALE_INDICATOR,
+  GOLD_INDICATOR,
+  'assets',
+  'liabilities',
+  'currency-in-circulation-outside-bdl',
+  'foreign-currencies-in-bdl-vs-lbp-in-circulation-outside-bdl',
+]);
 const balanceSheetLines = indicatorsInSection('balance-sheet').filter((indicator) => !HIDDEN_LINES.has(indicator.id));
 
 /** "The hole in the balance sheet": scale, cash race, gold and every balance-sheet line. */

@@ -1,11 +1,13 @@
 import { BASELINE_YEAR } from '../../constants/settings.js';
-import { useYear } from '../../context/PageContext.jsx';
+import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
 import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
 
+export const GOLD_INDICATOR = 'gold';
+
 /** BDL's gold in dollars at the official rate, one entry per year. */
-const goldByYear = getYearlyVariant('gold').rows.map(([year, lbp]) => ({
+const goldByYear = getYearlyVariant(GOLD_INDICATOR).rows.map(([year, lbp]) => ({
   year: Number(year),
   usd: lbpBillionsToUsdBillions(lbp, year),
 }));
@@ -17,6 +19,7 @@ const lastYear = goldByYear[goldByYear.length - 1].year;
 /** Gold ingot, the value for the chosen year and a clickable bar per year. */
 export default function GoldBars() {
   const { year, setYear } = useYear();
+  const openChartOnClick = useChartOpener();
   const current = goldByYear.find((g) => g.year === year);
 
   return (
@@ -35,6 +38,9 @@ export default function GoldBars() {
             jump to that year.
           </div>
         )}
+        <button className="pill gold-chart-button" onClick={openChartOnClick(GOLD_INDICATOR)}>
+          Open full chart →
+        </button>
       </div>
 
       <div>

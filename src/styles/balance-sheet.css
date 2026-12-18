@@ -76,6 +76,9 @@
 .gold-card .big-number {
   color: var(--gold);
 }
+.gold-chart-button {
+  margin-top: 12px;
+}
 .gold-ingot {
   width: 120px;
   height: auto;
@@ -144,7 +147,10 @@
     gap: 2px;
     height: 170px;
   }
-  .gold-ingot {
+  .gold-chart-button {
+  margin-top: 12px;
+}
+.gold-ingot {
     width: 90px;
   }
 }
