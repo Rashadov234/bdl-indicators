@@ -20,8 +20,9 @@ export const FIRST_YEAR =
 export const LAST_YEAR =
   SETTINGS.lastYear === 'auto' ? Math.max(...snapshotRanges.map((range) => range.last)) : SETTINGS.lastYear;
 
-/** Year the page opens on (kept inside the slider's range). */
-export const START_YEAR = Math.min(Math.max(SETTINGS.startYear, FIRST_YEAR), LAST_YEAR);
+/** Year the page opens on: "latest" = the slider's last year; a number is kept inside the range. */
+export const START_YEAR =
+  SETTINGS.startYear === 'latest' ? LAST_YEAR : Math.min(Math.max(SETTINGS.startYear, FIRST_YEAR), LAST_YEAR);
 
 /** Year the "vs 2018" badges compare with: the last year before the crisis. */
 export const BASELINE_YEAR = SETTINGS.baselineYear;

@@ -255,7 +255,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
 
 ```json
 {
-  "startYear": 2018,
+  "startYear": "latest",
   "baselineYear": 2018,
   "firstYear": "auto",
   "lastYear": "auto",
@@ -271,7 +271,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
 
 | Field | Meaning |
 | --- | --- |
-| `startYear` | Year the page opens on. |
+| `startYear` | Year the page opens on. `"latest"` = the last year of the slider, so the page always opens on the newest data. A number fixes it. |
 | `baselineYear` | Year the "+12% vs 2018" badges compare with. |
 | `firstYear`, `lastYear` | Range of the year slider. `"auto"` = the years covered by the snapshot readings' yearly data, so adding a year there extends the slider. A number fixes it. |
 | `seriesColors` | Line colours in charts, in series order. |
