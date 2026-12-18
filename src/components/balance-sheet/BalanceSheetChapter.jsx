@@ -17,8 +17,8 @@ export default function BalanceSheetChapter() {
         <div>
           <h2>The hole in the balance sheet</h2>
           <p>
-            BDL's total assets and liabilities, converted to dollars at the official rate of each year. Move the year
-            and watch the scale tip.
+            BDL's total assets and liabilities in billions of lira, as BDL reports them. Move the year and watch the
+            scale tip.
           </p>
         </div>
       </div>

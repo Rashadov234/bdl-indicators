@@ -17,6 +17,12 @@ export function formatUsdBillions(billions) {
   return billions >= 1 ? `$${billions.toFixed(1)}bn` : `$${(billions * 1000).toFixed(0)}m`;
 }
 
+/** Billions of lira, whole and grouped: "6,034" (pass `withUnit` for "LBP 6,034bn"). */
+export function formatLbpBillions(billions, { withUnit = false } = {}) {
+  const text = Math.round(billions).toLocaleString('en');
+  return withUnit ? `LBP ${text}bn` : text;
+}
+
 /** Whole-number % change from `base` to `value`; null when there is no base. */
 export function percentChange(value, base) {
   return base ? Math.round((value / base - 1) * 100) : null;

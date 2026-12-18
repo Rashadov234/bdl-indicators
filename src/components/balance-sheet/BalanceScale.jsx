@@ -1,9 +1,9 @@
 import { useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
-import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
-import { formatUsdBillions } from '../../lib/format.js';
+import { formatLbpBillions } from '../../lib/format.js';
 
-const assetsVsLiabilities = getYearlyVariant('assets-vs-liabilities'); // [year, assets, liabilities]
+// [year, total assets, total liabilities], in billions of lira, as in the "Assets Vs. Liabilities" chart
+const assetsVsLiabilities = getYearlyVariant('assets-vs-liabilities');
 
 const PIVOT = { x: 300, y: 90 };
 const PAN_DISTANCE = 210; // from the pivot to each pan's hook
@@ -11,14 +11,15 @@ const MAX_TILT_DEG = 16;
 
 /**
  * A balance scale: assets (green) on the left, liabilities (red) on the right,
- * both in dollars at the official rate. The heavier side drops.
+ * in billions of lira exactly as the "Assets Vs. Liabilities" data gives them
+ * (no dollar conversion). The heavier side drops.
  */
 export default function BalanceScale() {
   const { year } = useYear();
   const row = assetsVsLiabilities.rows.find((r) => Number(r[0]) === year);
 
-  const assets = row ? lbpBillionsToUsdBillions(row[1], row[0]) : 0;
-  const liabilities = row ? lbpBillionsToUsdBillions(row[2], row[0]) : 0;
+  const assets = row ? row[1] : 0;
+  const liabilities = row ? row[2] : 0;
   const tilt = row
     ? Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, ((liabilities - assets) / (liabilities + assets)) * 70))
     : 0;
@@ -44,15 +45,15 @@ export default function BalanceScale() {
           <rect x="80" y="84" width="440" height="12" rx="6" fill="var(--accent)" />
           <circle cx="300" cy="90" r="10" fill="var(--navy)" />
         </g>
-        <Pan transform={panPosition(-1)} color="var(--green)" value={formatUsdBillions(assets)} label="Assets" />
-        <Pan transform={panPosition(1)} color="var(--red)" value={formatUsdBillions(liabilities)} label="Liabilities" />
+        <Pan transform={panPosition(-1)} color="var(--green)" value={formatLbpBillions(assets)} label="Assets · LBP bn" />
+        <Pan transform={panPosition(1)} color="var(--red)" value={formatLbpBillions(liabilities)} label="Liabilities · LBP bn" />
       </svg>
 
       <div className="scale-caption">
         {row ? (
           <>
             {year}: {gap > 0 ? 'liabilities exceed assets by' : 'assets exceed liabilities by'}{' '}
-            <span style={{ color: gap > 0 ? 'var(--red-ink)' : 'var(--green)' }}>{formatUsdBillions(Math.abs(gap))}</span>
+            <span style={{ color: gap > 0 ? 'var(--red-ink)' : 'var(--green)' }}>{formatLbpBillions(Math.abs(gap), { withUnit: true })}</span>
           </>
         ) : (
           `No data for ${year}`
