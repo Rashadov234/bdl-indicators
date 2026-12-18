@@ -214,7 +214,7 @@ Run `npm run check-data` after any edit. It names the file and row of any mistak
 | `usdConvertible` | `true` shows an "In US dollars" button on its chart (only for amounts in **billions of lira**). |
 | `variants` | One entry per view of the data. A `year` variant is required; one `month` or `week` variant is optional. |
 | `granularity` | `"year"`, `"month"` or `"week"`. Decides the chart's Yearly / Monthly / Weekly button. |
-| `unit` | Unit of the numbers in `rows`, e.g. `"billion LBP"`, `"million kWh"`, `"tons"`. A leading `thousand`, `million` or `billion` is a scale: values are multiplied out before display and written with a single scale word (8,674,397.9 in `"billion LBP"` shows as "8,674 trillion LBP", never "8.7M billion LBP"). The rest (`LBP`, `kWh`) is written above the chart's y-axis. |
+| `unit` | Unit of the numbers in `rows`, e.g. `"billion LBP"`, `"million kWh"`, `"tons"`. Write it as the source states it. Values are always shown in this unit, in full: 8,674,397.9 in `"billion LBP"` shows as "8,674,397.9 billion LBP" (never rescaled, never shortened to "8.7M"). It is also written above the chart's y-axis. |
 | `series` | Names of the data columns, in order. Most indicators have one; some have several (deposits have five). |
 | `rows` | The figures: each row is `[period, value of series 0, value of series 1, ...]`. |
 
@@ -327,8 +327,8 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 ```
 
 - `key`: unique name of the card.
-- `format`: `"compact"` (one real amount, e.g. "15.2 billion kWh"), `"usd"` ($96.9bn) or `"percent"` (a ratio shown as 85%).
-- `unit` (for `"compact"`): the indicator's unit, scale included, as in its data file (`"million kWh"`, `"tons"`). It is multiplied out, so only one scale word is shown.
+- `format`: `"compact"` (the number in full, e.g. "15,245 million kWh"), `"usd"` ($96.9bn) or `"percent"` (a ratio shown as 85%).
+- `unit` (for `"compact"`): the indicator's unit as in its data file (`"million kWh"`, `"tons"`), written after the number.
 - `drives` (optional): the city element this reading moves: `"lights"`, `"planes"`, `"ships"` or `"cranes"`. Each element shows the reading's share of its all-time peak.
 - `"bar": "value"` (optional): the card's bar shows the value itself (capped at 100%) instead of its share of the peak. It's used for assets ÷ liabilities.
 
@@ -347,7 +347,7 @@ These readings also decide the year slider's range when `settings.json` says `"a
 }
 ```
 
-- `unit`: the indicator's unit, scale included (`"million LBP"`, `"million kWh"`), or a word for what is counted (`"people"`, `"tons"`). The value is multiplied out and shown with one scale word: "1,513 trillion" + "LBP".
+- `unit`: the indicator's unit as in its data file (`"million LBP"`, `"million kWh"`), or a word for what is counted (`"people"`, `"tons"`). The value is shown in full in that unit: "15,245" + "million kWh".
 
 - `icon`: a key of `src/constants/icons.js` (`bulb`, `plane`, `ship`, `bag`, `crane`, `barrel`, `cheque`, `search`, `box`).
 - `value` (optional): selector; defaults to series 0.

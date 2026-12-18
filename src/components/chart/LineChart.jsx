@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { seriesColor } from '../../constants/settings.js';
-import { formatAmount, formatCompact, formatUsdBillions, splitUnit } from '../../lib/format.js';
+import { formatAmount, formatNumber, formatUsdBillions } from '../../lib/format.js';
 
 const DEFAULT_SIZE = { width: 800, height: 320 }; // until measured; the real height comes from CSS
+// `left` is the smallest left margin; it widens to fit the longest y-axis label.
 const PAD = { left: 58, right: 14, top: 14, bottom: 30 };
+const AXIS_CHAR_WIDTH = 7; // px per character of a y-axis label (12px Cairo, generous)
 const Y_TICKS = 4; // grid lines above zero
 const SHOW_DOTS_UP_TO = 40; // points; denser charts get no markers
 
@@ -25,17 +27,34 @@ function xLabelIndexes(pointCount, width) {
   return indexes;
 }
 
-/** Pixel scales for the chart: x from row index, y from value. */
-function buildScales(rows, visibleSeries, valueOf, { width, height }) {
+/** A round step (1, 2, 2.5 or 5 times a power of ten) that splits `range` into about `parts`. */
+function niceStep(range, parts) {
+  const rough = range / parts;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].find((factor) => factor * power >= rough);
+  return step * power;
+}
+
+/**
+ * Pixel scales for the chart: x from row index, y from value. The y-axis runs
+ * on round steps (0, 2,000,000, 4,000,000 ...) and `padLeft` leaves room for
+ * the longest tick label, as written by `formatTick`.
+ */
+function buildScales(rows, visibleSeries, valueOf, { width, height }, formatTick) {
   const count = rows.length;
   const allValues = visibleSeries.flatMap((s) => rows.map((row) => valueOf(row, s)));
-  const low = Math.min(0, ...allValues);
-  let high = Math.max(...allValues);
-  if (high === low) high = low + 1;
+  const step = niceStep(Math.max(...allValues, 0) - Math.min(0, ...allValues) || 1, Y_TICKS);
+  const low = Math.floor(Math.min(0, ...allValues) / step) * step;
+  const high = Math.max(low + step, Math.ceil(Math.max(...allValues) / step) * step);
+  const yTicks = [];
+  for (let tick = low; tick <= high + step / 2; tick += step) yTicks.push(tick);
+  const longestLabel = Math.max(...yTicks.map((tick) => formatTick(tick).length));
+  const padLeft = Math.max(PAD.left, Math.ceil(longestLabel * AXIS_CHAR_WIDTH) + 12);
   return {
-    xOf: (i) => PAD.left + (count === 1 ? 0 : i / (count - 1)) * (width - PAD.left - PAD.right),
+    padLeft,
+    xOf: (i) => padLeft + (count === 1 ? 0 : i / (count - 1)) * (width - padLeft - PAD.right),
     yOf: (value) => PAD.top + (1 - (value - low) / (high - low)) * (height - PAD.top - PAD.bottom),
-    yTicks: Array.from({ length: Y_TICKS + 1 }, (_, k) => low + ((high - low) * k) / Y_TICKS),
+    yTicks,
   };
 }
 
@@ -52,6 +71,7 @@ function buildScales(rows, visibleSeries, valueOf, { width, height }) {
  *   visibleSeries – indexes of the series to draw
  *   valueOf       – (row, seriesIndex) => number (applies the dollar conversion)
  *   inUsd         – axis and tooltip show dollar amounts
+ *   unit          – the data's unit ("billion LBP"), written above the y-axis and in the tooltip
  *   labelOf       – period => x-axis label
  *   animationKey  – change it to replay the draw-in animation
  */
@@ -83,26 +103,27 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   const { width: chartWidth, height: chartHeight } = size ?? DEFAULT_SIZE;
   const count = rows.length;
 
-  const scales = useMemo(
-    () => buildScales(rows, visibleSeries, valueOf, { width: chartWidth, height: chartHeight }),
-    [rows, visibleSeries, valueOf, chartWidth, chartHeight],
+  // Y-axis labels: plain numbers in the data's own unit (the unit is written above the axis).
+  const formatTick = useMemo(
+    () => (value) => (inUsd ? `$${formatNumber(value)}bn` : formatNumber(value)),
+    [inUsd],
   );
-  const { xOf, yOf } = scales;
+  const scales = useMemo(
+    () => buildScales(rows, visibleSeries, valueOf, { width: chartWidth, height: chartHeight }, formatTick),
+    [rows, visibleSeries, valueOf, chartWidth, chartHeight, formatTick],
+  );
+  const { xOf, yOf, padLeft } = scales;
 
   // ---- Static drawing: grid, axis labels, lines, point markers ---------------
   const staticDrawing = useMemo(() => {
-    // Axis labels are real amounts (a value in "billion LBP" is multiplied out first);
-    // the unit itself is written once above the chart.
-    const { multiplier } = splitUnit(unit);
-    const formatAxis = (value) => (inUsd ? `$${formatCompact(value * 1e9)}` : formatCompact(value * multiplier));
     return (
       <>
         {/* Grid and y-axis labels */}
         {scales.yTicks.map((tick) => (
           <g key={tick}>
-            <line className="grid-line" x1={PAD.left} x2={chartWidth - PAD.right} y1={yOf(tick)} y2={yOf(tick)} />
-            <text x={PAD.left - 6} y={yOf(tick) + 4} textAnchor="end">
-              {formatAxis(tick)}
+            <line className="grid-line" x1={padLeft} x2={chartWidth - PAD.right} y1={yOf(tick)} y2={yOf(tick)} />
+            <text x={padLeft - 6} y={yOf(tick) + 4} textAnchor="end">
+              {formatTick(tick)}
             </text>
           </g>
         ))}
@@ -146,7 +167,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
           )}
       </>
     );
-  }, [scales, rows, visibleSeries, valueOf, labelOf, inUsd, unit, chartWidth, chartHeight, count, xOf, yOf]);
+  }, [scales, rows, visibleSeries, valueOf, labelOf, formatTick, chartWidth, chartHeight, count, xOf, yOf, padLeft]);
 
   // ---- Draw-in animation -----------------------------------------------------
   // On a new animationKey the lines are "drawn" with a dash offset; on a plain
@@ -184,7 +205,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
     pendingFrame.current = requestAnimationFrame(() => {
       const box = svgRef.current.getBoundingClientRect();
       const x = (clientX - box.left) * (chartWidth / box.width);
-      const index = Math.round(((x - PAD.left) / (chartWidth - PAD.left - PAD.right)) * (count - 1));
+      const index = Math.round(((x - padLeft) / (chartWidth - padLeft - PAD.right)) * (count - 1));
       setHoverIndex(Math.max(0, Math.min(count - 1, index)));
     });
   };
@@ -208,7 +229,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   if (hoveredRow) lastHoveredRow.current = hoveredRow;
   const tipRow = hoveredRow ?? lastHoveredRow.current;
   const formatTip = (value) => (inUsd ? formatUsdBillions(value) : formatAmount(value, unit));
-  const axisUnit = inUsd ? 'US dollars' : splitUnit(unit).base;
+  const axisUnit = inUsd ? 'billion US dollars' : unit;
 
   return (
     <div className="chart-area">
@@ -247,7 +268,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
             ))}
           </>
         )}
-        <rect x={PAD.left} y="0" width={chartWidth - PAD.left - PAD.right} height={chartHeight} fill="transparent" />
+        <rect x={padLeft} y="0" width={chartWidth - padLeft - PAD.right} height={chartHeight} fill="transparent" />
       </svg>
 
       <div ref={tipRef} className="chart-tooltip" style={{ left: tipLeft, opacity: hoveredRow ? 1 : 0 }}>

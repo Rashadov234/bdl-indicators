@@ -24,11 +24,9 @@ export function selectValue(row, selector = { series: 0 }) {
 
 /**
  * Formats a value as the JSON config asks:
- *   "compact" – one real amount in `unit`: "15.2 billion kWh", "4.4 million"
+ *   "compact" – the number in full, in the data's own `unit`: "15,245 million kWh"
  *   "usd"     – $96.9bn
  *   "percent" – a ratio as 85%
- * `unit` is the data's unit, scale included ("million kWh"), so the value is
- * multiplied out first and only one scale word is ever written.
  */
 export function formatValue(value, { format = 'compact', unit = '' } = {}) {
   if (format === 'usd') return formatUsdBillions(value);
