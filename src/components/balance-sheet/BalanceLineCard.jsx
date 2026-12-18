@@ -15,8 +15,9 @@ const MIN_BAR_PERCENT = 0.6;
  *
  * Bars share one scale, the largest category in any year, so they grow and
  * shrink as the year changes. Rows are [year, category 0, category 1, ...].
+ * `colors` gives each category's bar colour, in series order.
  */
-export default function BalanceLineCard({ indicator, title, description }) {
+export default function BalanceLineCard({ indicator, title, description, colors }) {
   const { year } = useYear();
   const openChartOnClick = useChartOpener();
 
@@ -59,7 +60,7 @@ export default function BalanceLineCard({ indicator, title, description }) {
               <GrowBar
                 key={shownYear}
                 percent={Math.max((values[i] / largest) * 100, MIN_BAR_PERCENT)}
-                color="var(--accent-bar)"
+                color={colors[i]}
               />
             </div>
           </div>

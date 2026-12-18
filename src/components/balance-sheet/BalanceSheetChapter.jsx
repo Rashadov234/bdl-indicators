@@ -30,11 +30,13 @@ export default function BalanceSheetChapter() {
           indicator="loans"
           title="BDL's loans"
           description="What BDL has lent, by borrower, in dollars at the official rate."
+          colors={['var(--accent-bar)', 'var(--purple)', 'var(--orange)']}
         />
         <BalanceLineCard
           indicator="deposits"
           title="Deposits at BDL"
           description="Money others keep at BDL, by depositor, in dollars at the official rate."
+          colors={['var(--accent-bar)', 'var(--purple)', 'var(--orange)', 'var(--green)']}
         />
       </div>
     </ChapterSection>
