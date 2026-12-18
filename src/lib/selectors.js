@@ -1,5 +1,5 @@
 import { lbpBillionsToUsdBillions } from './currency.js';
-import { formatCompact, formatUsdBillions } from './format.js';
+import { formatAmount, formatUsdBillions } from './format.js';
 
 /**
  * Reads one number from a data row using a selector from the JSON config.
@@ -24,13 +24,14 @@ export function selectValue(row, selector = { series: 0 }) {
 
 /**
  * Formats a value as the JSON config asks:
- *   "compact" – 15.2K, 8.8M ...   "usd" – $96.9bn   "percent" – a ratio as 85%
- * plus an optional `suffix` (" m kWh").
+ *   "compact" – one real amount in `unit`: "15.2 billion kWh", "4.4 million"
+ *   "usd"     – $96.9bn
+ *   "percent" – a ratio as 85%
+ * `unit` is the data's unit, scale included ("million kWh"), so the value is
+ * multiplied out first and only one scale word is ever written.
  */
-export function formatValue(value, { format = 'compact', suffix = '' } = {}) {
-  let text;
-  if (format === 'usd') text = formatUsdBillions(value);
-  else if (format === 'percent') text = `${Math.round(value * 100)}%`;
-  else text = formatCompact(value);
-  return text + suffix;
+export function formatValue(value, { format = 'compact', unit = '' } = {}) {
+  if (format === 'usd') return formatUsdBillions(value);
+  if (format === 'percent') return `${Math.round(value * 100)}%`;
+  return formatAmount(value, unit);
 }

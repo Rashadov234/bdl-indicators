@@ -5,7 +5,7 @@
     "indicator": "electricity-production",
     "value": { "series": 0 },
     "format": "compact",
-    "suffix": " m kWh",
+    "unit": "million kWh",
     "drives": "lights"
   },
   {
@@ -22,7 +22,7 @@
     "indicator": "flow-of-freights-at-port-of-beirut",
     "value": { "sum": [0, 1, 2] },
     "format": "compact",
-    "suffix": " t",
+    "unit": "tons",
     "drives": "ships"
   },
   {
@@ -31,7 +31,7 @@
     "indicator": "construction-permits",
     "value": { "series": 0 },
     "format": "compact",
-    "suffix": " m²",
+    "unit": "m²",
     "drives": "cranes"
   },
   {

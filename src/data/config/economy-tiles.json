@@ -1,5 +1,5 @@
 [
-  { "indicator": "electricity-production", "label": "Electricity produced", "icon": "bulb", "unit": "m kWh" },
+  { "indicator": "electricity-production", "label": "Electricity produced", "icon": "bulb", "unit": "million kWh" },
   {
     "indicator": "flow-of-passengers-at-beirut-international-airport",
     "label": "Airport passengers",
@@ -39,7 +39,7 @@
     "indicator": "customs",
     "label": "Customs: imports",
     "icon": "box",
-    "unit": "m LBP",
+    "unit": "million LBP",
     "value": { "series": 0 },
     "note": "nominal lira, inflated after 2022"
   }

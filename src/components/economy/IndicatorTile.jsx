@@ -1,7 +1,7 @@
 import { forwardRef, useState } from 'react';
 import { BASELINE_YEAR } from '../../constants/settings.js';
 import { useOpenChart, useYear } from '../../context/PageContext.jsx';
-import { formatCompact, percentChange, signed } from '../../lib/format.js';
+import { formatAmount, formatAmountParts, percentChange, signed } from '../../lib/format.js';
 import Icon from '../Icon.jsx';
 
 const ICON_COUNT = 10; // ten lit icons = the indicator's all-time peak
@@ -66,15 +66,15 @@ const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
           <span className="no-data">No data for {year}</span>
         ) : (
           <>
-            {formatCompact(value)}
-            <small>{tile.unit}</small>
+            {formatAmountParts(value, tile.unit).number}
+            <small>{formatAmountParts(value, tile.unit).unit}</small>
           </>
         )}
       </div>
 
       <span className={`change-badge ${badge.className}`}>{badge.text}</span>
       <span className="note">
-        Peak {formatCompact(tile.peak)} in {tile.peakYear}
+        Peak {formatAmount(tile.peak, tile.unit)} in {tile.peakYear}
         {tile.note ? ` · ${tile.note}` : ''}
       </span>
       <span className="tile-link">Open chart →</span>

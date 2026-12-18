@@ -1,7 +1,7 @@
 import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import CASH_RACE from '../../data/config/cash-race.json';
 import { getYearlyVariant } from '../../data/indicators.js';
-import { formatCompact } from '../../lib/format.js';
+import { formatAmount } from '../../lib/format.js';
 import GrowBar from '../GrowBar.jsx';
 
 const RACE_ID = CASH_RACE.indicator;
@@ -40,7 +40,7 @@ export default function CashRace() {
           <div key={bar.label} className="race-row">
             <div className="race-label">
               <span>{bar.label}</span>
-              <b>{formatCompact(bar.value * 1e9)} LBP</b>
+              <b>{formatAmount(bar.value, race.unit)}</b>
             </div>
             <div className="race-track">
               {/* keyed by year: both bars regrow from zero on every year change */}

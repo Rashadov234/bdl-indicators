@@ -3,7 +3,7 @@ import { seriesColor } from '../../constants/settings.js';
 import { useChart } from '../../context/PageContext.jsx';
 import { INDICATORS_BY_ID, SECTIONS } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions, rateChangeMonths } from '../../lib/currency.js';
-import { formatCompact, formatUsdBillions, percentChange, signed } from '../../lib/format.js';
+import { formatAmount, formatUsdBillions, percentChange, signed } from '../../lib/format.js';
 import LineChart from './LineChart.jsx';
 
 const CLOSE_ANIMATION_MS = 300;
@@ -202,6 +202,7 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
         visibleSeries={visibleSeries}
         valueOf={valueOf}
         inUsd={inUsd}
+        unit={variant.unit}
         labelOf={labelOf}
         animationKey={animationKey}
       />
@@ -232,15 +233,14 @@ function ChartStats({ rows, variant, seriesIndex, valueOf, inUsd }) {
   const peak = Math.max(...values);
   const low = Math.min(...values);
   const latest = values[values.length - 1];
-  const unit = inUsd ? '' : ` ${variant.unit}`;
-  const format = (value) => (inUsd ? formatUsdBillions(value) : formatCompact(value));
+  const format = (value) => (inUsd ? formatUsdBillions(value) : formatAmount(value, variant.unit));
   const change = values[0] ? `${signed(percentChange(latest, values[0]), { grouped: true })}%` : '—';
   const seriesSuffix = variant.series.length > 1 ? ` · ${variant.series[seriesIndex]}` : '';
 
   const stats = [
-    [`Peak · ${rows[values.indexOf(peak)][0]}`, format(peak) + unit],
-    [`Low · ${rows[values.indexOf(low)][0]}`, format(low) + unit],
-    [`Latest · ${rows[rows.length - 1][0]}`, format(latest) + unit],
+    [`Peak · ${rows[values.indexOf(peak)][0]}`, format(peak)],
+    [`Low · ${rows[values.indexOf(low)][0]}`, format(low)],
+    [`Latest · ${rows[rows.length - 1][0]}`, format(latest)],
     [`Change since ${rows[0][0]}`, change],
   ];
 

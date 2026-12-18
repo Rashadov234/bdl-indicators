@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { seriesColor } from '../../constants/settings.js';
-import { formatCompact, formatUsdBillions } from '../../lib/format.js';
+import { formatAmount, formatCompact, formatUsdBillions, splitUnit } from '../../lib/format.js';
 
 const DEFAULT_SIZE = { width: 800, height: 320 }; // until measured; the real height comes from CSS
 const PAD = { left: 58, right: 14, top: 14, bottom: 30 };
@@ -55,7 +55,7 @@ function buildScales(rows, visibleSeries, valueOf, { width, height }) {
  *   labelOf       – period => x-axis label
  *   animationKey  – change it to replay the draw-in animation
  */
-export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, inUsd, labelOf, animationKey }) {
+export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, inUsd, unit, labelOf, animationKey }) {
   const svgRef = useRef(null);
   const tipRef = useRef(null);
   const [size, setSize] = useState(null); // null until measured
@@ -91,7 +91,10 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
 
   // ---- Static drawing: grid, axis labels, lines, point markers ---------------
   const staticDrawing = useMemo(() => {
-    const formatAxis = (value) => (inUsd ? `$${formatCompact(value * 1e9)}` : formatCompact(value));
+    // Axis labels are real amounts (a value in "billion LBP" is multiplied out first);
+    // the unit itself is written once above the chart.
+    const { multiplier } = splitUnit(unit);
+    const formatAxis = (value) => (inUsd ? `$${formatCompact(value * 1e9)}` : formatCompact(value * multiplier));
     return (
       <>
         {/* Grid and y-axis labels */}
@@ -143,7 +146,7 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
           )}
       </>
     );
-  }, [scales, rows, visibleSeries, valueOf, labelOf, inUsd, chartWidth, chartHeight, count, xOf, yOf]);
+  }, [scales, rows, visibleSeries, valueOf, labelOf, inUsd, unit, chartWidth, chartHeight, count, xOf, yOf]);
 
   // ---- Draw-in animation -----------------------------------------------------
   // On a new animationKey the lines are "drawn" with a dash offset; on a plain
@@ -204,10 +207,12 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   const hoveredRow = hoverIndex == null ? null : rows[Math.min(hoverIndex, count - 1)];
   if (hoveredRow) lastHoveredRow.current = hoveredRow;
   const tipRow = hoveredRow ?? lastHoveredRow.current;
-  const formatTip = (value) => (inUsd ? formatUsdBillions(value) : value.toLocaleString('en'));
+  const formatTip = (value) => (inUsd ? formatUsdBillions(value) : formatAmount(value, unit));
+  const axisUnit = inUsd ? 'US dollars' : splitUnit(unit).base;
 
   return (
     <div className="chart-area">
+      {axisUnit && <div className="chart-axis-unit">{axisUnit}</div>}
       <svg
         className="line-chart"
         ref={svgRef}
