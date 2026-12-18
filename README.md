@@ -34,31 +34,42 @@ Then open the address Vite prints (usually http://localhost:5173).
 
 The page is one React app. One piece of shared state drives everything: **the chosen year**.
 
+The site has one main page and two sub pages, chosen by the URL hash:
+
 ```
-Hero               title + three headline cards (one per chapter)  ← picks the chapter
-Snapshot           city scene + reading cards for the chosen year
-YearBar            sticky year slider + play button               ← changes the year
-Chapters (one shown at a time)
-  Real economy       ten pictogram tiles + "At the pump" fuel card
-  Bank deposits      100-coin waffle of deposits
+Main page: Real economy (/, opens first)
+  Hero             title + three headline cards, which link to the three pages
+  Snapshot         city scene + reading cards for the chosen year
+  YearBar          sticky year slider + play button          ← changes the year
+  Real economy     ten pictogram tiles + "At the pump" fuel card
+  AllIndicators    index of every indicator
+
+Sub page: Bank deposits (#banks)
+  Hero             "← Real economy" link, page title, the three cards
+  YearBar
+  Bank deposits    100-coin waffle of deposits
+
+Sub page: BDL balance sheet (#balance-sheet)
+  Hero             "← Real economy" link, page title, the three cards
+  YearBar
   BDL balance sheet  balance scale, cash race, gold bars, list of lines
-AllIndicators      index of every indicator
-ChartModal         chart pop-up, opened from almost anything clickable
+
+ChartModal         chart pop-up on every page, opened from almost anything clickable
 ```
 
-`src/context/PageContext.jsx` holds that shared state: the year, the year player, the active chapter (mirrored in the URL hash, e.g. `#banks`), and the chart pop-up. Components read it through three hooks:
+`src/context/PageContext.jsx` holds that shared state: the year, the year player, the current page (read from the URL hash, e.g. `#banks`), and the chart pop-up. Components read it through three hooks:
 
 | Hook | Gives | Use it for |
 | --- | --- | --- |
 | `useYear()` | `{ year, setYear, isPlaying, togglePlay }` | Anything drawn for the chosen year |
 | `useSliderYear()` | the year exactly as the slider shows it | Only the slider and its label |
-| `usePage()` | `{ chapter, previousChapter, chapterVisit, goToChapter }` | The hero cards and chapter animations |
+| `usePage()` | `{ page }` | Choosing what to render; the hero |
 | `useChart()` | `{ chart, closeChart }` | Only the chart pop-up itself |
 | `useOpenChart()` | `openChart(id, origin, delayMs)` (never changes) | Anything that opens a chart |
 
 The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the hero cards, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
 
-Only the active chapter is rendered. Switching chapters therefore resets a chapter's local state, such as the fuel picked in the fuel pump.
+Pages are switched by plain links (`pageHref(id)` in `PageContext.jsx`: `#` for the main page, `#banks` for a sub page), so the browser's back button, bookmarks and "open in new tab" work. Only the current page is rendered, so leaving a page resets its local state, such as the fuel picked in the fuel pump. The chosen year is shared and carries over between pages.
 
 Data flows one way:
 
@@ -75,19 +86,20 @@ index.html                    HTML shell; loads the Cairo font and src/main.jsx
 scripts/validate-data.mjs     The `npm run check-data` checker
 src/
   main.jsx                    Entry point: mounts <App /> and loads the styles
-  App.jsx                     Page layout, top to bottom
-  context/PageContext.jsx     Shared state (year, player, chapter, chart pop-up)
+  App.jsx                     Main page and sub pages, top to bottom
+  context/PageContext.jsx     Shared state (year, player, current page, chart pop-up)
 
   components/
-    Hero.jsx                  Title banner; computes the headline cards from JSON. The cards are
-                              also the chapter switcher (the chosen one is highlighted).
+    Hero.jsx                  Page banner; computes the headline cards from JSON. The cards link
+                              to the three pages (the current one is highlighted). On a sub page
+                              it adds a link back to the main page.
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
       CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
                               The skyline is static SVG; each moving piece is its own small element
                               animated with CSS transforms (GPU-run), paused while off screen.
     YearBar.jsx               Sticky year slider and play button
-    ChapterSection.jsx        Wrapper that shows one chapter at a time and animates it in
+    ChapterSection.jsx        Wrapper around a page's chapter; animates it in
     economy/
       EconomyChapter.jsx      The pictogram tiles and "rank by distance from peak"
       IndicatorTile.jsx       One tile: ten icons, value, "vs 2018" badge, click ripple
@@ -257,7 +269,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
 | `baselineYear` | Year the "+12% vs 2018" badges compare with. |
 | `firstYear`, `lastYear` | Range of the year slider. `"auto"` = the years covered by the snapshot readings' yearly data, so adding a year there extends the slider. A number fixes it. |
 | `seriesColors` | Line colours in charts, in series order. |
-| `chapters` | The chapters, in order. `id` is also the URL hash (`#banks`) and matches a chapter component, so don't change it. A chapter's name on the page is the `label` of its card in `config/headline-figures.json`. |
+| `chapters` | The pages, in order. The first is the main page that opens first; the others are sub pages. `id` is also the URL hash (`#banks`) and matches a chapter component, so don't change it. A chapter's name on the page is the `label` of its card in `config/headline-figures.json`. |
 
 ### Value selectors (used by the config files)
 
@@ -287,8 +299,8 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 }
 ```
 
-- `chapter`: the chapter the card opens. The cards are the only chapter switcher, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
-- `label`: the card's title, which is also the chapter's name.
+- `chapter`: the page the card links to. The cards are the links between pages, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
+- `label`: the card's title, which is also the page's name (a sub page's title, and the "← Real economy" back link).
 - `kind: "change"`: shows the % change of `value` between years `from` and `to`.
 - `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
 - Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.

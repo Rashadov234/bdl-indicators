@@ -5,7 +5,7 @@ import { YEAR_BAR_ID } from '../lib/scroll.js';
 const PLAY_ICON = 'M7 4l13 8-13 8z';
 const PAUSE_ICON = 'M6 4h4v16H6zm8 0h4v16h-4z';
 
-/** Sticky bar with the play button and the year slider. (Chapters are picked from the hero cards.) */
+/** Sticky bar with the play button and the year slider. Shown on every page; the year carries over between pages. */
 export default function YearBar() {
   const { setYear, isPlaying, togglePlay } = useYear();
   const year = useSliderYear(); // follows the slider instantly, ahead of the visuals

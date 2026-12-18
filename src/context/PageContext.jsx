@@ -15,11 +15,12 @@ import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settin
  *
  *   useSliderYear()    – the year the slider shows, updated instantly
  *
- *   usePage()          – { chapter, previousChapter, chapterVisit, goToChapter }
- *       chapter         active chapter id (from settings.json "chapters")
- *       previousChapter chapter before the last switch (sets the slide direction)
- *       chapterVisit    increases on every switch, replays the entrance animation
- *       goToChapter     switch chapter (and mirror it in the URL hash)
+ *   usePage()          – { page }
+ *       page            the page shown: the main page (the first chapter in
+ *                       settings.json, the real economy) or a sub page, read
+ *                       from the URL hash (#banks, #balance-sheet). Pages are
+ *                       changed by plain links (see pageHref), so the browser's
+ *                       back button and "open in new tab" work.
  *
  *   useChart()         – { chart, closeChart }, for the pop-up itself
  *       chart           the chart pop-up request { id, origin }, or null when closed
@@ -37,13 +38,25 @@ const ChartContext = createContext(null);
 const OpenChartContext = createContext(null);
 
 const PLAY_STEP_MS = 900;
-const chapterIds = CHAPTERS.map((chapter) => chapter.id);
-const FIRST_CHAPTER = chapterIds[0];
+const pageIds = CHAPTERS.map((chapter) => chapter.id);
 
-/** The chapter named in the URL hash (#banks), or the first chapter. */
-function chapterFromHash() {
+/** The main page, opened first: the first chapter in settings.json. */
+export const MAIN_PAGE = pageIds[0];
+
+/** Link target of a page: "#" for the main page, "#banks" for a sub page. */
+export const pageHref = (id) => (id === MAIN_PAGE ? '#' : `#${id}`);
+
+/** The page named in the URL hash (#banks), or the main page. */
+function pageFromHash() {
   const id = window.location.hash.slice(1);
-  return chapterIds.includes(id) ? id : FIRST_CHAPTER;
+  return pageIds.includes(id) ? id : MAIN_PAGE;
+}
+
+/** On the main page, drops the leftover "#" (or "#economy") from the address bar. */
+function tidyMainPageUrl() {
+  if (pageFromHash() === MAIN_PAGE && window.location.hash !== '') {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 }
 
 export function PageProvider({ children }) {
@@ -79,32 +92,23 @@ export function PageProvider({ children }) {
 
   useEffect(() => () => clearInterval(timerRef.current), []);
 
-  // ---- Chapters ------------------------------------------------------------
-  const [chapter, setChapter] = useState(chapterFromHash);
-  const [previousChapter, setPreviousChapter] = useState(null);
-  // Counts every chapter switch, so re-selecting the same chapter replays its entrance.
-  const [chapterVisit, setChapterVisit] = useState(0);
-  const chapterRef = useRef(chapter);
-
-  const goToChapter = useCallback((id, { updateHash = true } = {}) => {
-    const next = chapterIds.includes(id) ? id : FIRST_CHAPTER;
-    setPreviousChapter(chapterRef.current);
-    chapterRef.current = next;
-    setChapter(next);
-    setChapterVisit((count) => count + 1);
-    if (updateHash && window.location.hash !== `#${next}`) {
-      window.history.replaceState(null, '', `#${next}`);
-    }
-  }, []);
-
-  useEffect(() => {
-    const onHashChange = () => goToChapter(chapterFromHash(), { updateHash: false });
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [goToChapter]);
+  // ---- Pages ---------------------------------------------------------------
+  const [page, setPage] = useState(pageFromHash);
 
   // ---- Chart pop-up ------------------------------------------------------
   const [chart, setChart] = useState(null);
+
+  useEffect(() => {
+    tidyMainPageUrl();
+    const onHashChange = () => {
+      setPage(pageFromHash());
+      setChart(null); // a page change (link or back button) closes any open chart
+      tidyMainPageUrl();
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   /**
    * @param id        indicator id
@@ -122,10 +126,7 @@ export function PageProvider({ children }) {
     () => ({ year, setYear, isPlaying, togglePlay }),
     [year, isPlaying, togglePlay],
   );
-  const pageValue = useMemo(
-    () => ({ chapter, previousChapter, chapterVisit, goToChapter }),
-    [chapter, previousChapter, chapterVisit, goToChapter],
-  );
+  const pageValue = useMemo(() => ({ page }), [page]);
   const chartValue = useMemo(() => ({ chart, closeChart }), [chart, closeChart]);
 
   return (

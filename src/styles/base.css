@@ -108,6 +108,10 @@ button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 input[type='range'] {
   touch-action: pan-y; /* sideways drags move the slider, vertical drags scroll the page */
 }

@@ -1,32 +1,18 @@
-/* Chapter wrapper shared by the three chapters (ChapterSection.jsx) and their header */
+/* Chapter wrapper shared by the three pages' chapters (ChapterSection.jsx) and their header */
 
 /* `main.container`: .container sets `padding: 0 20px`, so only the block padding is set here. */
 main.container {
   padding-block: 40px 48px;
 }
 
-/* Only the active chapter is shown; it slides in from the right,
-   or from the left (.from-left) when going back to an earlier chapter. */
+/* A chapter slides in when its page opens */
 .chapter {
-  display: none;
+  animation: slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.chapter.is-active {
-  display: block;
-  animation: slide-in-right 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.chapter.is-active.from-left {
-  animation-name: slide-in-left;
-}
-@keyframes slide-in-right {
+@keyframes slide-in {
   from {
     opacity: 0;
-    transform: translateX(40px);
-  }
-}
-@keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-40px);
+    transform: translateY(16px);
   }
 }
 

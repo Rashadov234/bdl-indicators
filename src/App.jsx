@@ -6,29 +6,50 @@ import EconomyChapter from './components/economy/EconomyChapter.jsx';
 import Hero from './components/Hero.jsx';
 import Snapshot from './components/snapshot/Snapshot.jsx';
 import YearBar from './components/YearBar.jsx';
-import { PageProvider } from './context/PageContext.jsx';
+import { MAIN_PAGE, PageProvider, usePage } from './context/PageContext.jsx';
+
+/** Content of each sub page, by page id (the URL hash). */
+const SUB_PAGES = {
+  banks: BanksChapter,
+  'balance-sheet': BalanceSheetChapter,
+};
 
 /**
- * Page layout, top to bottom:
- *   Hero          – title and one headline card per chapter (also the chapter switcher)
- *   Snapshot      – city scene + reading cards for the chosen year
- *   YearBar       – sticky year slider that drives everything
- *   3 chapters    – real economy, bank deposits, BDL balance sheet (one shown at a time)
- *   AllIndicators – index of every indicator
- *   ChartModal    – chart pop-up opened from any card, chip or list item
+ * Main page (opens first, no hash):
+ *   Hero – Snapshot – YearBar – real economy – AllIndicators
+ * Sub pages (#banks, #balance-sheet):
+ *   Hero (with a link back) – YearBar – the page's chapter
+ * The chosen year is shared, so it carries over between pages.
  */
+function CurrentPage() {
+  const { page } = usePage();
+  const isMain = page === MAIN_PAGE;
+  const SubPage = SUB_PAGES[page];
+
+  // `key` remounts the page on every switch, which replays its entrance animation.
+  return (
+    <div key={page} className="page">
+      <Hero />
+      {isMain && <Snapshot />}
+      <YearBar />
+      <main className="container">
+        {isMain ? (
+          <>
+            <EconomyChapter />
+            <AllIndicators />
+          </>
+        ) : (
+          <SubPage />
+        )}
+      </main>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <PageProvider>
-      <Hero />
-      <Snapshot />
-      <YearBar />
-      <main className="container">
-        <EconomyChapter />
-        <BanksChapter />
-        <BalanceSheetChapter />
-        <AllIndicators />
-      </main>
+      <CurrentPage />
       <ChartModal />
     </PageProvider>
   );

@@ -1,8 +1,7 @@
-import { usePage } from '../context/PageContext.jsx';
+import { MAIN_PAGE, pageHref, usePage } from '../context/PageContext.jsx';
 import HEADLINE_FIGURES from '../data/config/headline-figures.json';
 import { getYearlyVariant, INDICATORS, yearSpan } from '../data/indicators.js';
 import { formatUsdBillions, percentChange, signed } from '../lib/format.js';
-import { scrollToYearBar } from '../lib/scroll.js';
 import { selectValue } from '../lib/selectors.js';
 
 /** Turns "first" / "latest" / 2018 into a yearly row of the indicator. */
@@ -39,41 +38,62 @@ function computeFigure(figure) {
 const headlines = HEADLINE_FIGURES.map((figure) => ({ ...figure, ...computeFigure(figure) }));
 const span = yearSpan();
 
-export default function Hero() {
-  const { chapter, goToChapter } = usePage();
+/** Intro under a sub page's title. The main page's intro is in the component below. */
+const SUB_PAGE_INTROS = {
+  banks: 'Deposits in Lebanese commercial banks, split by currency and by who holds them, year by year.',
+  'balance-sheet': "Banque du Liban's own assets and liabilities: the gap between them, its cash and its gold.",
+};
 
-  const openChapter = (id) => {
-    goToChapter(id);
-    scrollToYearBar();
-  };
+/**
+ * Page banner. On the main page (real economy) it carries the site title; on a
+ * sub page, a link back to the main page and the sub page's name. Both show the
+ * headline cards, which link to the three pages (the current one is highlighted).
+ */
+export default function Hero() {
+  const { page } = usePage();
+  const isMain = page === MAIN_PAGE;
+  const current = headlines.find((figure) => figure.chapter === page);
+  const mainLabel = headlines.find((figure) => figure.chapter === MAIN_PAGE).label;
 
   return (
-    <section className="hero">
+    <header className={`hero${isMain ? '' : ' is-sub'}`}>
       <div className="container">
-        <div className="hero-eyebrow">
-          Banque du Liban · {INDICATORS.length} indicators · {span.first}–{span.last}
-        </div>
-        <h1>Lebanon's economy, as BDL counts it</h1>
-        <p>
-          Three decades of Banque du Liban figures, from power stations, the airport and the port to bank deposits and
-          BDL's own balance sheet.
-        </p>
-        {/* The cards double as the chapter switcher: the active one is highlighted. */}
-        <div className="headline-figures">
+        {isMain ? (
+          <>
+            <div className="hero-eyebrow">
+              Banque du Liban · {INDICATORS.length} indicators · {span.first}–{span.last}
+            </div>
+            <h1>Lebanon's economy, as BDL counts it</h1>
+            <p>
+              Three decades of Banque du Liban figures, from power stations, the airport and the port to bank deposits
+              and BDL's own balance sheet.
+            </p>
+          </>
+        ) : (
+          <>
+            <a className="back-link" href={pageHref(MAIN_PAGE)}>
+              ← {mainLabel}
+            </a>
+            <div className="hero-eyebrow">Banque du Liban</div>
+            <h1>{current.label}</h1>
+            <p>{SUB_PAGE_INTROS[page]}</p>
+          </>
+        )}
+        <nav className="headline-figures" aria-label="Pages">
           {headlines.map((figure) => (
-            <button
+            <a
               key={figure.chapter}
-              className={`headline-figure${figure.chapter === chapter ? ' is-active' : ''}`}
-              aria-pressed={figure.chapter === chapter}
-              onClick={() => openChapter(figure.chapter)}
+              href={pageHref(figure.chapter)}
+              className={`headline-figure${figure.chapter === page ? ' is-active' : ''}`}
+              aria-current={figure.chapter === page ? 'page' : undefined}
             >
               <span className="headline-figure-label">{figure.label}</span>
               <b className="headline-figure-value">{figure.value}</b>
               <small className="headline-figure-caption">{figure.caption}</small>
-            </button>
+            </a>
           ))}
-        </div>
+        </nav>
       </div>
-    </section>
+    </header>
   );
 }
