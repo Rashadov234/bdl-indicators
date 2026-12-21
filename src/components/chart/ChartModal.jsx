@@ -5,7 +5,6 @@ import { INDICATORS_BY_ID, SECTIONS } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions, rateChangeMonths } from '../../lib/currency.js';
 import { indicatorTitle, joinList, locale, sectionLabel, seriesName, t } from '../../i18n/index.js';
 import { formatAmount, formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
-import ChartTable from './ChartTable.jsx';
 import LineChart from './LineChart.jsx';
 
 const CLOSE_ANIMATION_MS = 300;
@@ -22,7 +21,6 @@ function defaultView(indicator) {
     variantIndex: 0,
     year: ALL_YEARS,
     inUsd: false,
-    showTable: false, // "Chart" / "Table" switch
     visible: indicator.variants[0].series.map(() => true),
   };
 }
@@ -147,13 +145,6 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
     return period.length > 7 ? period.slice(0, 7) : period;
   };
 
-  /** Full period for the table: "2018", "Jan 2023", "14 Jul 2023". */
-  const periodLabel = (period) => {
-    if (period.length < 7) return period;
-    const month = `${monthName(Number(period.slice(5, 7)))} ${period.slice(0, 4)}`;
-    return period.length > 7 ? `${Number(period.slice(8))} ${month}` : month;
-  };
-
   return (
     <>
       <div className="chart-header">
@@ -184,19 +175,6 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
             </button>
           </>
         )}
-        <div className="view-switch" role="group" aria-label={t('chart.viewAs')}>
-          {[false, true].map((table) => (
-            <button
-              key={String(table)}
-              className={view.showTable === table ? 'is-active' : ''}
-              aria-pressed={view.showTable === table}
-              onClick={() => updateView({ showTable: table })}
-            >
-              <ViewIcon table={table} />
-              {t(table ? 'chart.showTable' : 'chart.showChart')}
-            </button>
-          ))}
-        </div>
       </div>
 
       {isDetailed && (
@@ -224,30 +202,16 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
           ))}
       </div>
 
-      {view.showTable ? (
-        <ChartTable
-          key={animationKey}
-          rows={rows}
-          seriesNames={seriesNames}
-          visibleSeries={visibleSeries}
-          valueOf={valueOf}
-          inUsd={inUsd}
-          unit={variant.unit}
-          granularity={variant.granularity}
-          periodLabel={periodLabel}
-        />
-      ) : (
-        <LineChart
-          rows={rows}
-          seriesNames={seriesNames}
-          visibleSeries={visibleSeries}
-          valueOf={valueOf}
-          inUsd={inUsd}
-          unit={variant.unit}
-          labelOf={labelOf}
-          animationKey={animationKey}
-        />
-      )}
+      <LineChart
+        rows={rows}
+        seriesNames={seriesNames}
+        visibleSeries={visibleSeries}
+        valueOf={valueOf}
+        inUsd={inUsd}
+        unit={variant.unit}
+        labelOf={labelOf}
+        animationKey={animationKey}
+      />
 
       <ChartStats
         key={animationKey}
@@ -269,22 +233,6 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
     </>
   );
 });
-
-/** Small icon for the Chart / Table switch: a line, or a grid. */
-function ViewIcon({ table }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      {table ? (
-        <>
-          <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
-          <path d="M1.5 6.5h13M1.5 10h13M6 6.5v7" />
-        </>
-      ) : (
-        <path d="M1.5 13.5l4-5 3 3 6-8" strokeLinecap="round" strokeLinejoin="round" />
-      )}
-    </svg>
-  );
-}
 
 /** Peak, low, latest and total change for the first visible series. */
 function ChartStats({ rows, variant, seriesIndex, seriesNames, valueOf, inUsd }) {
