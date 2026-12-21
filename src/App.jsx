@@ -4,6 +4,7 @@ import ChartModal from './components/chart/ChartModal.jsx';
 import EconomyChapter from './components/economy/EconomyChapter.jsx';
 import FuelChapter from './components/fuel/FuelChapter.jsx';
 import Breadcrumbs from './components/Breadcrumbs.jsx';
+import { chapterElementId } from './components/ChapterSection.jsx';
 import Hero from './components/Hero.jsx';
 import SectionLinks from './components/SectionLinks.jsx';
 import Snapshot from './components/snapshot/Snapshot.jsx';
@@ -19,6 +20,9 @@ const SUB_PAGES = {
   banks: { Content: BanksChapter, yearBar: true },
   'balance-sheet': { Content: BalanceSheetChapter, yearBar: true },
 };
+
+/** Links under the main page banner. */
+const MAIN_PAGE_LINKS = [{ title: 'Indicators', target: chapterElementId('economy'), icon: 'chart' }];
 
 /**
  * Main page (opens first, no hash):
@@ -36,7 +40,11 @@ function CurrentPage() {
   return (
     <div key={page} className="page">
       {isMain ? <Hero /> : <Breadcrumbs page={page} />}
-      {isMain && <SectionLinks />}
+      {isMain && (
+        <div className="container">
+          <SectionLinks links={MAIN_PAGE_LINKS} />
+        </div>
+      )}
       {isMain && <Snapshot />}
       {(isMain || subPage.yearBar) && <YearBar />}
       <main className="container">

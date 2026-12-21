@@ -1,12 +1,17 @@
-/* Section links under the main page banner (SectionLinks.jsx): a title with
-   an accent bar and a round icon below it. Sizes copy the reference's chart
-   links (experts-register): three equal columns, 48px icon circles. */
+/* Rows of section links (SectionLinks.jsx): a title with an accent bar and a
+   round icon below it; clicking scrolls to a part of the page. Sizes copy the
+   reference's chart links (experts-register): equal columns (at least three,
+   set as --columns), 48px icon circles. */
 
-.section-links .container {
+.section-links {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
   gap: 16px;
   padding-block: 28px 0;
+}
+/* At the top of a chapter (balance-sheet page): room before the chapter title */
+.chapter .section-links {
+  padding-block: 0 28px;
 }
 /* A single link sits in the middle column */
 .section-link:only-child {
@@ -68,7 +73,18 @@
   transform: translateY(2px);
 }
 
-/* Scrolled-to chapters stop below the sticky year bar */
-.chapter {
+/* Scrolled-to parts stop below the sticky year bar */
+.chapter,
+.chapter [id] {
   scroll-margin-top: 90px;
+}
+
+/* Phones: two links per row */
+@media (max-width: 600px) {
+  .section-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-link:only-child {
+    grid-column: 1 / -1;
+  }
 }

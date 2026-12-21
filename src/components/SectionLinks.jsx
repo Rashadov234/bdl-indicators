@@ -1,39 +1,54 @@
-import { chapterElementId } from './ChapterSection.jsx';
-
-/** Links under the main page banner: a title and a round icon that scroll down to a part of the page. */
-const LINKS = [
-  {
-    title: 'Indicators',
-    target: chapterElementId('economy'),
-    icon: (
-      // bar chart, drawn with strokes like the reference site's icons
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
-        <path d="M5 20v-6M10 20V8M15 20v-9M20 20V5" strokeWidth="2.4" />
-        <path d="M3 21h19" strokeWidth="1.6" opacity=".45" />
-      </svg>
-    ),
-  },
-];
+/**
+ * Icons of the section links: 24x24 stroke paths, drawn like the reference
+ * site's icons (round line ends, no fill).
+ */
+const ICONS = {
+  chart: 'M5 20v-6M10 20V8M15 20v-9M20 20V5M3 21.5h18',
+  scale: 'M12 4v16M8 20h8M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z',
+  gold: 'M7.5 8h9l4 10h-17zM9 12h6',
+  coins:
+    'M5 6c0 1.4 3.1 2.5 7 2.5S19 7.4 19 6s-3.1-2.5-7-2.5S5 4.6 5 6zm0 0v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4',
+  bank: 'M3 10l9-6 9 6zM5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18',
+};
 
 /**
- * Row of section links under the banner (one for now). A link is a button, not
- * an <a href="#...">: the URL hash names the page, so changing it would switch pages.
+ * A row of links, each a title with an accent bar and a round icon below it.
+ * Clicking one smoothly scrolls the page to the element with id `target`.
+ *
+ *   links – [{ title, target, icon }], icon a key of ICONS
+ *
+ * They are buttons, not <a href="#...">: the URL hash names the page, so
+ * changing it would switch pages. The row has at least three columns, so a
+ * single link sits in the middle.
  */
-export default function SectionLinks() {
+export default function SectionLinks({ links }) {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <nav className="section-links" aria-label="On this page">
-      <div className="container">
-        {LINKS.map((link) => (
-          <button key={link.title} className="section-link" onClick={() => scrollTo(link.target)}>
-            <span className="section-link-title">{link.title}</span>
-            <span className="section-link-icon" aria-hidden="true">
-              {link.icon}
-            </span>
-          </button>
-        ))}
-      </div>
+    <nav
+      className="section-links"
+      aria-label="On this page"
+      style={{ '--columns': Math.max(links.length, 3) }}
+    >
+      {links.map((link) => (
+        <button key={link.target} className="section-link" onClick={() => scrollTo(link.target)}>
+          <span className="section-link-title">{link.title}</span>
+          <span className="section-link-icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={ICONS[link.icon]} />
+            </svg>
+          </span>
+        </button>
+      ))}
     </nav>
   );
 }

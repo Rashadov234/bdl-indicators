@@ -15,9 +15,9 @@ const MIN_BAR_PERCENT = 0.6;
  *
  * Bars share one scale, the largest category in any year, so they grow and
  * shrink as the year changes. Rows are [year, category 0, category 1, ...].
- * `colors` gives each category's bar colour, in series order.
+ * `colors` gives each category's bar colour, in series order; `id` lets links scroll to the card.
  */
-export default function BalanceLineCard({ indicator, title, description, colors }) {
+export default function BalanceLineCard({ id, indicator, title, description, colors }) {
   const { year } = useYear();
   const openChartOnClick = useChartOpener();
 
@@ -35,7 +35,7 @@ export default function BalanceLineCard({ indicator, title, description, colors 
   const change = baselineRow ? percentChange(totalFor(row), totalFor(baselineRow)) : null;
 
   return (
-    <div className="card balance-line-card">
+    <div className="card balance-line-card" id={id}>
       <b className="card-title">{title}</b>
       <div className="note">{description}</div>
 

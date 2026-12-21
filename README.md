@@ -57,6 +57,7 @@ Sub page: Bank deposits (#banks)
 Sub page: BDL balance sheet (#balance-sheet)
   Breadcrumbs      "← Back" + main page › BDL balance sheet
   YearBar
+  Section links    Balance Sheet · Gold · BDL Loans · Deposits At BDL (scroll to each part)
   BDL balance sheet  balance scale, cash race, gold bars, loans and deposits cards
 
 ChartModal         chart pop-up on every page, opened from almost anything clickable
@@ -97,7 +98,8 @@ src/
   components/
     Hero.jsx                  Main page banner: title on the left, a card per sub page on the
                               right (figures computed from JSON, "Open page" button).
-    SectionLinks.jsx          Links under the main banner that scroll down the page ("Indicators")
+    SectionLinks.jsx          Row of links (title + round icon) that scroll to parts of a page:
+                              "Indicators" on the main page; four links on the balance-sheet page
     Breadcrumbs.jsx           Sub pages' top bar instead of the banner: "← Back" to the main page and
                               "<main page title> › <page>". The main page is named in full, not "Home"
                               (on the host website "Home" is another page).

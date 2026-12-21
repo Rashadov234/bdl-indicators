@@ -17,13 +17,13 @@ const firstYear = goldByYear[0].year;
 const lastYear = goldByYear[goldByYear.length - 1].year;
 
 /** Gold ingot, the value for the chosen year and a clickable bar per year. */
-export default function GoldBars() {
+export default function GoldBars({ id }) {
   const { year, setYear } = useYear();
   const openChartOnClick = useChartOpener();
   const current = goldByYear.find((g) => g.year === year);
 
   return (
-    <div className="card gold-card">
+    <div className="card gold-card" id={id}>
       <div>
         <svg className="gold-ingot" viewBox="0 0 120 70" aria-hidden="true">
           <path d="M20 20h80l18 44H2z" fill="var(--gold)" />
