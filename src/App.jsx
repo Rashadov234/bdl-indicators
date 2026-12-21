@@ -3,10 +3,10 @@ import BanksChapter from './components/banks/BanksChapter.jsx';
 import ChartModal from './components/chart/ChartModal.jsx';
 import EconomyChapter from './components/economy/EconomyChapter.jsx';
 import FuelChapter from './components/fuel/FuelChapter.jsx';
-import Hero from './components/Hero.jsx';
+import Hero, { MAIN_PAGE_LABEL } from './components/Hero.jsx';
 import Snapshot from './components/snapshot/Snapshot.jsx';
 import YearBar from './components/YearBar.jsx';
-import { MAIN_PAGE, PageProvider, usePage } from './context/PageContext.jsx';
+import { MAIN_PAGE, PageProvider, pageHref, usePage } from './context/PageContext.jsx';
 
 /**
  * Each sub page, by page id (the URL hash): its content, and whether it shows
@@ -21,8 +21,8 @@ const SUB_PAGES = {
 /**
  * Main page (opens first, no hash):
  *   Hero – Snapshot – YearBar – real economy
- * Sub pages (#fuel, #banks, #balance-sheet):
- *   Hero (with a link back) – YearBar (not on #fuel) – the page's chapter
+ * Sub pages (#fuel, #banks, #balance-sheet), no banner:
+ *   YearBar (not on #fuel) – link back to the main page – the page's chapter
  * The chosen year is shared, so it carries over between pages.
  */
 function CurrentPage() {
@@ -33,11 +33,20 @@ function CurrentPage() {
   // `key` remounts the page on every switch, which replays its entrance animation.
   return (
     <div key={page} className="page">
-      <Hero />
+      {isMain && <Hero />}
       {isMain && <Snapshot />}
       {(isMain || subPage.yearBar) && <YearBar />}
       <main className="container">
-        {isMain ? <EconomyChapter /> : <subPage.Content />}
+        {isMain ? (
+          <EconomyChapter />
+        ) : (
+          <>
+            <a className="back-link" href={pageHref(MAIN_PAGE)}>
+              ← {MAIN_PAGE_LABEL}
+            </a>
+            <subPage.Content />
+          </>
+        )}
       </main>
     </div>
   );

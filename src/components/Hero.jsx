@@ -1,4 +1,4 @@
-import { MAIN_PAGE, pageHref, usePage } from '../context/PageContext.jsx';
+import { MAIN_PAGE, pageHref } from '../context/PageContext.jsx';
 import HEADLINE_FIGURES from '../data/config/headline-figures.json';
 import { getYearlyVariant } from '../data/indicators.js';
 import { formatUsdBillions, percentChange, signed } from '../lib/format.js';
@@ -37,32 +37,32 @@ function computeFigure(figure) {
 
 const headlines = HEADLINE_FIGURES.map((figure) => ({ ...figure, ...computeFigure(figure) }));
 
-/** Title of the main page's banner. A sub page's title is its card label. */
 const MAIN_TITLE = "Lebanon's economy, as BDL counts it";
 
+/** Strip colour of each page's card, in page order; a card keeps its colour whichever cards are shown. */
+const STRIP_COLORS = ['var(--accent)', 'var(--green)', 'var(--purple)', 'var(--orange)'];
+
+/** Name of the main page (its card label), used by the sub pages' link back. */
+export const MAIN_PAGE_LABEL = headlines.find((figure) => figure.chapter === MAIN_PAGE).label;
+
 /**
- * Page banner: the title on the left, and on the right one card per page that
- * links to it (headline figure, caption and an "Open page" button). The card
- * of the page being shown says "You are here" instead.
+ * Main page banner: the title on the left, and on the right one card per sub
+ * page (headline figure, caption and an "Open page" button). Sub pages have no
+ * banner, only a link back (see App.jsx).
  */
 export default function Hero() {
-  const { page } = usePage();
-  const isMain = page === MAIN_PAGE;
-  const current = headlines.find((figure) => figure.chapter === page);
-
   return (
     <header className="hero">
       <div className="container">
-        <h1>{isMain ? MAIN_TITLE : current.label}</h1>
+        <h1>{MAIN_TITLE}</h1>
         <nav className="hero-cards" aria-label="Pages">
-          {headlines.map((figure) => {
-            const isCurrent = figure.chapter === page;
-            return (
+          {headlines.map((figure, i) =>
+            figure.chapter === MAIN_PAGE ? null : (
               <a
                 key={figure.chapter}
                 href={pageHref(figure.chapter)}
-                className={`hero-card${isCurrent ? ' is-active' : ''}`}
-                aria-current={isCurrent ? 'page' : undefined}
+                className="hero-card"
+                style={{ '--strip': STRIP_COLORS[i % STRIP_COLORS.length] }}
               >
                 <span className="hero-card-text">
                   <b className="hero-card-title">{figure.label}</b>
@@ -70,10 +70,10 @@ export default function Hero() {
                     <b>{figure.value}</b> · {figure.caption}
                   </small>
                 </span>
-                <span className="hero-card-button">{isCurrent ? 'You are here' : 'Open page'}</span>
+                <span className="hero-card-button">Open page</span>
               </a>
-            );
-          })}
+            ),
+          )}
         </nav>
       </div>
     </header>

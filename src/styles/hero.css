@@ -1,5 +1,6 @@
-/* Page banner (Hero.jsx): the title on the left and a stack of page cards on
-   the right. Each card links to a page; the current one gets .is-active.
+/* Main page banner (Hero.jsx): the title on the left and a stack of cards on
+   the right, one per sub page. Each card's strip colour (--strip)
+   is set in Hero.jsx.
    Styled like Monaqasa's page header: a navy strip on top, then a light,
    washed background. */
 
@@ -56,15 +57,6 @@
   border-radius: 4px;
   background: linear-gradient(90deg, var(--strip), transparent);
 }
-.hero-card:nth-child(2) {
-  --strip: var(--green);
-}
-.hero-card:nth-child(3) {
-  --strip: var(--purple);
-}
-.hero-card:nth-child(4) {
-  --strip: var(--orange);
-}
 .hero-card-text {
   flex: 1;
   display: grid;
@@ -84,7 +76,7 @@
   font-weight: 800;
 }
 
-/* "Open page" button; on the current page's card a quiet "You are here" */
+/* "Open page" button */
 .hero-card-button {
   flex: none;
   padding: 10px 22px;
@@ -97,27 +89,16 @@
   white-space: nowrap;
   transition: transform 0.2s;
 }
-.hero-card.is-active {
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 1px var(--accent),
-    var(--accent-glow);
-}
-.hero-card.is-active .hero-card-button {
-  background: var(--accent-soft);
-  box-shadow: none;
-  color: var(--accent);
-}
 .hero-card:active {
   background: var(--tint);
 }
 
 @media (hover: hover) {
-  .hero-card:not(.is-active):hover {
+  .hero-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--card-hover-glow);
   }
-  .hero-card:not(.is-active):hover .hero-card-button {
+  .hero-card:hover .hero-card-button {
     transform: scale(1.04);
   }
 }

@@ -38,24 +38,24 @@ The site has one main page and two sub pages, chosen by the URL hash:
 
 ```
 Main page: Real economy (/, opens first)
-  Hero             title + one headline card per page; the cards link to the pages
+  Hero             title + a card for each sub page; the cards link to the pages
   Snapshot         city scene + reading cards for the chosen year
   YearBar          sticky year slider + play button          ← changes the year
   Real economy     ten pictogram tiles
 
 Sub page: Fuel prices (#fuel)
-  Hero             page title + the page cards
+  ← Real economy   link back to the main page (no banner on sub pages)
   At the pump      rolling price display, weekly-notice slider, year-end bars
                    (no year bar: the card has its own weekly slider)
 
 Sub page: Bank deposits (#banks)
-  Hero             page title + the page cards
   YearBar
+  ← Real economy   link back to the main page (no banner on sub pages)
   Bank deposits    100-coin waffle of deposits
 
 Sub page: BDL balance sheet (#balance-sheet)
-  Hero             page title + the page cards
   YearBar
+  ← Real economy   link back to the main page (no banner on sub pages)
   BDL balance sheet  balance scale, cash race, gold bars, loans and deposits cards
 
 ChartModal         chart pop-up on every page, opened from almost anything clickable
@@ -94,9 +94,9 @@ src/
   context/PageContext.jsx     Shared state (year, player, current page, chart pop-up)
 
   components/
-    Hero.jsx                  Page banner: title on the left, a stack of page cards on the right
-                              (figures computed from JSON, "Open page" button; the current page
-                              says "You are here").
+    Hero.jsx                  Main page banner: title on the left, a card per sub page on the
+                              right (figures computed from JSON, "Open page" button). Sub pages
+                              have no banner, only a "← Real economy" link (App.jsx).
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
       CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
@@ -305,7 +305,7 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 ```
 
 - `chapter`: the page the card links to. The cards are the links between pages, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
-- `label`: the card's title, which is also the page's name (the banner title of a sub page).
+- `label`: the card's title, which is also the page's name (on the main page's card; the main page's label is also the sub pages' "← Real economy" link).
 - `kind: "change"`: shows the % change of `value` between years `from` and `to`.
 - `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
 - Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.
