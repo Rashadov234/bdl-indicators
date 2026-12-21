@@ -16,7 +16,6 @@ export default {
   'nav.backArrow': '→',
 
   // Section links
-  'links.indicators': 'المؤشرات',
   'links.balanceSheet': 'الميزانية',
   'links.gold': 'الذهب',
   'links.loans': 'قروض مصرف لبنان',

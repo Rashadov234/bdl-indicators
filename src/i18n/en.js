@@ -17,7 +17,6 @@ export default {
   'nav.backArrow': '←',
 
   // Section links
-  'links.indicators': 'Indicators',
   'links.balanceSheet': 'Balance Sheet',
   'links.gold': 'Gold',
   'links.loans': 'BDL Loans',
