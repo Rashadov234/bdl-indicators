@@ -1,20 +1,22 @@
 /* Section links under the main page banner (SectionLinks.jsx): a title with
    the accent bar of section titles, and a round icon below it. */
 
+/* Sizes follow the reference: 27px titles over 60px icon circles, 16px apart */
 .section-links .container {
+  max-width: 1540px; /* same width as the banner */
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 24px 120px;
-  padding-block: 32px;
+  padding-block: 56px 60px;
 }
 
 .section-link {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 6px 12px;
+  gap: 16px;
+  padding: 0 12px;
   border: 0;
   background: none;
   color: var(--navy);
@@ -22,7 +24,7 @@
 .section-link-title {
   position: relative;
   padding-inline-start: 14px;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 800;
   line-height: 1.1;
 }
@@ -50,8 +52,8 @@
     transform 0.2s;
 }
 .section-link-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 @media (hover: hover) {
@@ -69,7 +71,7 @@
 
 @media (max-width: 600px) {
   .section-links .container {
-    padding-block: 24px;
+    padding-block: 36px 40px;
   }
   .section-link-title {
     font-size: 22px;
