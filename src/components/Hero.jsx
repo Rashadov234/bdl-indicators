@@ -1,6 +1,6 @@
 import { MAIN_PAGE, pageHref, usePage } from '../context/PageContext.jsx';
 import HEADLINE_FIGURES from '../data/config/headline-figures.json';
-import { getYearlyVariant, INDICATORS, yearSpan } from '../data/indicators.js';
+import { getYearlyVariant } from '../data/indicators.js';
 import { formatUsdBillions, percentChange, signed } from '../lib/format.js';
 import { selectValue } from '../lib/selectors.js';
 
@@ -36,72 +36,44 @@ function computeFigure(figure) {
 }
 
 const headlines = HEADLINE_FIGURES.map((figure) => ({ ...figure, ...computeFigure(figure) }));
-const span = yearSpan();
 
-/** Intro under a sub page's title. The main page's intro is in the component below. */
-const SUB_PAGE_INTROS = {
-  fuel: 'Official pump prices of octane, diesel and gas, from every weekly price notice.',
-  banks: 'Deposits in Lebanese commercial banks, split by currency and by who holds them, year by year.',
-  'balance-sheet': "Banque du Liban's own assets and liabilities: the gap between them, its cash and its gold.",
-};
+/** Title of the main page's banner. A sub page's title is its card label. */
+const MAIN_TITLE = "Lebanon's economy, as BDL counts it";
 
 /**
- * Page banner. On the main page (real economy) it carries the site title; on a
- * sub page, a link back to the main page and the sub page's name. Both show the
- * headline cards, which link to the pages (the current one is highlighted).
+ * Page banner: the title on the left, and on the right one card per page that
+ * links to it (headline figure, caption and an "Open page" button). The card
+ * of the page being shown says "You are here" instead.
  */
 export default function Hero() {
   const { page } = usePage();
   const isMain = page === MAIN_PAGE;
   const current = headlines.find((figure) => figure.chapter === page);
-  const mainLabel = headlines.find((figure) => figure.chapter === MAIN_PAGE).label;
 
   return (
-    <header className={`hero${isMain ? '' : ' is-sub'}`}>
+    <header className="hero">
       <div className="container">
-        {isMain ? (
-          <>
-            <div className="hero-eyebrow">
-              Banque du Liban · {INDICATORS.length} indicators · {span.first}–{span.last}
-            </div>
-            <h1>Lebanon's economy, as BDL counts it</h1>
-            <p>
-              Three decades of Banque du Liban figures, from power stations, the airport and the port to bank deposits
-              and BDL's own balance sheet.
-            </p>
-          </>
-        ) : (
-          <>
-            <a className="back-link" href={pageHref(MAIN_PAGE)}>
-              ← {mainLabel}
-            </a>
-            <div className="hero-eyebrow">Banque du Liban</div>
-            <h1>{current.label}</h1>
-            <p>{SUB_PAGE_INTROS[page]}</p>
-          </>
-        )}
-        <nav className="headline-figures" aria-label="Pages">
-          {headlines.map((figure) => (
-            <a
-              key={figure.chapter}
-              href={pageHref(figure.chapter)}
-              className={`headline-figure${figure.chapter === page ? ' is-active' : ''}`}
-              aria-current={figure.chapter === page ? 'page' : undefined}
-            >
-              <span className="headline-figure-label">{figure.label}</span>
-              <b className="headline-figure-value">{figure.value}</b>
-              <small className="headline-figure-caption">{figure.caption}</small>
-              <span className="headline-figure-cta">
-                {figure.chapter === page ? (
-                  'You are here'
-                ) : (
-                  <>
-                    Open page <span className="headline-figure-arrow">→</span>
-                  </>
-                )}
-              </span>
-            </a>
-          ))}
+        <h1>{isMain ? MAIN_TITLE : current.label}</h1>
+        <nav className="hero-cards" aria-label="Pages">
+          {headlines.map((figure) => {
+            const isCurrent = figure.chapter === page;
+            return (
+              <a
+                key={figure.chapter}
+                href={pageHref(figure.chapter)}
+                className={`hero-card${isCurrent ? ' is-active' : ''}`}
+                aria-current={isCurrent ? 'page' : undefined}
+              >
+                <span className="hero-card-text">
+                  <b className="hero-card-title">{figure.label}</b>
+                  <small className="hero-card-caption">
+                    <b>{figure.value}</b> · {figure.caption}
+                  </small>
+                </span>
+                <span className="hero-card-button">{isCurrent ? 'You are here' : 'Open page'}</span>
+              </a>
+            );
+          })}
         </nav>
       </div>
     </header>

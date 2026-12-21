@@ -46,11 +46,3 @@ export function yearlyRange(id) {
   const rows = getYearlyVariant(id).rows;
   return { first: Number(rows[0][0]), last: Number(rows[rows.length - 1][0]) };
 }
-
-/** First and last year that appear anywhere in the data (all indicators, all variants). */
-export function yearSpan() {
-  const years = INDICATORS.flatMap((indicator) =>
-    indicator.variants.flatMap((variant) => [variant.rows[0][0], variant.rows[variant.rows.length - 1][0]]),
-  ).map((period) => Number(period.slice(0, 4)));
-  return { first: Math.min(...years), last: Math.max(...years) };
-}

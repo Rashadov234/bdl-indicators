@@ -44,17 +44,17 @@ Main page: Real economy (/, opens first)
   Real economy     ten pictogram tiles
 
 Sub page: Fuel prices (#fuel)
-  Hero             "← Real economy" link, page title, the cards
+  Hero             page title + the page cards
   At the pump      rolling price display, weekly-notice slider, year-end bars
                    (no year bar: the card has its own weekly slider)
 
 Sub page: Bank deposits (#banks)
-  Hero             "← Real economy" link, page title, the cards
+  Hero             page title + the page cards
   YearBar
   Bank deposits    100-coin waffle of deposits
 
 Sub page: BDL balance sheet (#balance-sheet)
-  Hero             "← Real economy" link, page title, the cards
+  Hero             page title + the page cards
   YearBar
   BDL balance sheet  balance scale, cash race, gold bars, loans and deposits cards
 
@@ -94,9 +94,9 @@ src/
   context/PageContext.jsx     Shared state (year, player, current page, chart pop-up)
 
   components/
-    Hero.jsx                  Page banner; computes the headline cards from JSON. The cards link
-                              to the pages (the current one is highlighted). On a sub page
-                              it adds a link back to the main page.
+    Hero.jsx                  Page banner: title on the left, a stack of page cards on the right
+                              (figures computed from JSON, "Open page" button; the current page
+                              says "You are here").
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
       CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
@@ -152,7 +152,6 @@ src/
 | `getDetailedVariant(id)` | Its monthly or weekly variant (undefined if it has none) |
 | `getYearlySeries(id, selector)` | `{ byYear: Map(year → value), peak }`, with values read by a selector |
 | `yearlyRange(id)` | `{ first, last }` year of its yearly rows |
-| `yearSpan()` | `{ first, last }` year across all data |
 
 ## The JSON data files
 
@@ -306,7 +305,7 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 ```
 
 - `chapter`: the page the card links to. The cards are the links between pages, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
-- `label`: the card's title, which is also the page's name (a sub page's title, and the "← Real economy" back link).
+- `label`: the card's title, which is also the page's name (the banner title of a sub page).
 - `kind: "change"`: shows the % change of `value` between years `from` and `to`.
 - `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
 - Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.
