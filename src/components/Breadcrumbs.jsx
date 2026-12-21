@@ -15,7 +15,7 @@ export default function Breadcrumbs({ page }) {
     <nav className="breadcrumbs" aria-label="Breadcrumb">
       <div className="container">
         <a className="back-button" href={pageHref(MAIN_PAGE)}>
-          ← Back
+          <span aria-hidden="true">←</span> Back
         </a>
         <ol>
           <li>

@@ -1,23 +1,29 @@
-/* Sub pages' top bar (Breadcrumbs.jsx): "← Back" button and the trail
-   "<main page title> › <this page>", under a thin navy line. */
+/* Sub pages' top (Breadcrumbs.jsx): the 28px navy strip, then the "← Back"
+   button and the trail "<main page title> › <this page>". Sizes copy the
+   reference's breadcrumbs (experts-register). */
 
 .breadcrumbs {
-  background: var(--surface);
-  border-top: 2px solid var(--navy);
+  border-top: 28px solid var(--navy);
 }
 .breadcrumbs .container {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  padding-block: 14px;
+  gap: 12px 20px;
+  padding-top: 20px;
+}
+
+/* Room before the year bar, on the sub pages that have one */
+.breadcrumbs + .year-bar {
+  margin-top: 20px;
 }
 
 .back-button {
-  flex: none;
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 20px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 20px;
   border-radius: 12px;
   background: var(--accent);
   box-shadow: var(--accent-glow);
@@ -29,57 +35,36 @@
     background 0.2s,
     transform 0.2s;
 }
+.back-button:hover,
+.back-button:focus-visible {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
 
 .breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-}
-.breadcrumbs li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 /* "›" between steps */
 .breadcrumbs li + li::before {
   content: '›';
+  margin: 0 10px;
   color: var(--muted);
   font-weight: 400;
 }
 .breadcrumbs li a {
-  color: var(--accent);
+  color: var(--accent-deep);
   text-decoration: none;
 }
+.breadcrumbs li a:hover {
+  text-decoration: underline;
+}
 .breadcrumbs li[aria-current='page'] {
-  color: var(--navy);
-}
-
-@media (hover: hover) {
-  .back-button:hover {
-    transform: translateY(-1px);
-  }
-  .breadcrumbs li a:hover {
-    text-decoration: underline;
-  }
-}
-
-@media (max-width: 600px) {
-  .breadcrumbs .container {
-    gap: 12px;
-    padding-block: 10px;
-  }
-  .back-button {
-    min-height: 44px;
-    padding: 0 14px;
-    font-size: 14px;
-  }
-  .breadcrumbs ol {
-    font-size: 14px;
-  }
+  color: var(--ink);
 }

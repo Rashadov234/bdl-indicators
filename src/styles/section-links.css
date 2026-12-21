@@ -1,32 +1,40 @@
 /* Section links under the main page banner (SectionLinks.jsx): a title with
-   the accent bar of section titles, and a round icon below it. */
+   an accent bar and a round icon below it. Sizes copy the reference's chart
+   links (experts-register): three equal columns, 48px icon circles. */
 
-/* Sizes follow the reference: 27px titles over 60px icon circles, 16px apart */
 .section-links .container {
-  max-width: 1540px; /* same width as the banner */
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px 120px;
-  padding-block: 56px 60px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 28px 0;
+}
+/* A single link sits in the middle column */
+.section-link:only-child {
+  grid-column: 2;
 }
 
 .section-link {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 0 12px;
+  gap: 10px;
+  padding: 14px 10px;
   border: 0;
+  border-radius: 16px;
   background: none;
-  color: var(--navy);
+  transition: background 0.2s;
+}
+.section-link:hover,
+.section-link:focus-visible {
+  background: var(--tint);
 }
 .section-link-title {
   position: relative;
-  padding-inline-start: 14px;
-  font-size: 27px;
+  padding-inline-start: 12px;
+  font-size: clamp(18px, 2.2vw, 22px);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.2;
+  color: var(--ink);
 }
 .section-link-title::before {
   content: '';
@@ -36,44 +44,31 @@
   bottom: 0.12em;
   width: 4px;
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--accent), var(--accent-light));
+  background: var(--accent-gradient);
 }
 .section-link-icon {
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-deep);
   transition:
     background 0.2s,
     color 0.2s,
+    box-shadow 0.2s,
     transform 0.2s;
 }
-.section-link-icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-@media (hover: hover) {
-  .section-link:hover .section-link-icon {
-    background: var(--accent);
-    color: #fff;
-    transform: translateY(2px);
-  }
+.section-link:hover .section-link-icon,
+.section-link:focus-visible .section-link-icon {
+  background: var(--accent-gradient);
+  color: #fff;
+  box-shadow: var(--accent-glow);
+  transform: translateY(2px);
 }
 
 /* Scrolled-to chapters stop below the sticky year bar */
 .chapter {
   scroll-margin-top: 90px;
-}
-
-@media (max-width: 600px) {
-  .section-links .container {
-    padding-block: 36px 40px;
-  }
-  .section-link-title {
-    font-size: 22px;
-  }
 }

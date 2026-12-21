@@ -11,6 +11,7 @@
   --navy: #1e3a5f;
   --accent: #0c9fc1; /* also used for accent text (years, links, big numbers) */
   --accent-light: #5bb2c6;
+  --accent-deep: #0a7f9c; /* darker accent: link text, pressed buttons */
   --accent-soft: #e8f4f8; /* pale accent backgrounds */
   --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%); /* buttons, pills */
   --accent-bar: linear-gradient(90deg, var(--accent-light) 0%, var(--accent) 100%); /* bar fills */

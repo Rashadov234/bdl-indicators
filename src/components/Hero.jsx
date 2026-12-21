@@ -64,9 +64,9 @@ export default function Hero() {
               >
                 <span className="hero-card-text">
                   <b className="hero-card-title">{figure.label}</b>
-                  <small className="hero-card-caption">
-                    <b>{figure.value}</b> · {figure.caption}
-                  </small>
+                  <span className="hero-card-caption">
+                    {figure.value} · {figure.caption}
+                  </span>
                 </span>
                 <span className="hero-card-button">Open page</span>
               </a>

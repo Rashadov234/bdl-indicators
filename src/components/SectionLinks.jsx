@@ -5,8 +5,13 @@ const LINKS = [
   {
     title: 'Indicators',
     target: chapterElementId('economy'),
-    // bar chart
-    icon: 'M5 20V12h2.5v8zm5.25 0V6h2.5v14zm5.25 0v-9H18v9zM3 21.5h18V20H3z',
+    icon: (
+      // bar chart, drawn with strokes like the reference site's icons
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
+        <path d="M5 20v-6M10 20V8M15 20v-9M20 20V5" strokeWidth="2.4" />
+        <path d="M3 21h19" strokeWidth="1.6" opacity=".45" />
+      </svg>
+    ),
   },
 ];
 
@@ -23,10 +28,8 @@ export default function SectionLinks() {
         {LINKS.map((link) => (
           <button key={link.title} className="section-link" onClick={() => scrollTo(link.target)}>
             <span className="section-link-title">{link.title}</span>
-            <span className="section-link-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d={link.icon} />
-              </svg>
+            <span className="section-link-icon" aria-hidden="true">
+              {link.icon}
             </span>
           </button>
         ))}
