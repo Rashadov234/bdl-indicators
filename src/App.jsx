@@ -5,6 +5,7 @@ import EconomyChapter from './components/economy/EconomyChapter.jsx';
 import FuelChapter from './components/fuel/FuelChapter.jsx';
 import Breadcrumbs from './components/Breadcrumbs.jsx';
 import Hero from './components/Hero.jsx';
+import SectionLinks from './components/SectionLinks.jsx';
 import Snapshot from './components/snapshot/Snapshot.jsx';
 import YearBar from './components/YearBar.jsx';
 import { MAIN_PAGE, PageProvider, usePage } from './context/PageContext.jsx';
@@ -21,7 +22,7 @@ const SUB_PAGES = {
 
 /**
  * Main page (opens first, no hash):
- *   Hero – Snapshot – YearBar – real economy
+ *   Hero – SectionLinks ("Indicators" scrolls to the tiles) – Snapshot – YearBar – real economy
  * Sub pages (#fuel, #banks, #balance-sheet), no banner:
  *   Breadcrumbs ("← Back" + main page › this page) – YearBar (not on #fuel) – the page's chapter
  * The chosen year is shared, so it carries over between pages.
@@ -35,6 +36,7 @@ function CurrentPage() {
   return (
     <div key={page} className="page">
       {isMain ? <Hero /> : <Breadcrumbs page={page} />}
+      {isMain && <SectionLinks />}
       {isMain && <Snapshot />}
       {(isMain || subPage.yearBar) && <YearBar />}
       <main className="container">

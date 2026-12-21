@@ -1,0 +1,77 @@
+/* Section links under the main page banner (SectionLinks.jsx): a title with
+   the accent bar of section titles, and a round icon below it. */
+
+.section-links .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 120px;
+  padding-block: 32px;
+}
+
+.section-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+}
+.section-link-title {
+  position: relative;
+  padding-inline-start: 14px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.section-link-title::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.12em;
+  bottom: 0.12em;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-light));
+}
+.section-link-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.section-link-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (hover: hover) {
+  .section-link:hover .section-link-icon {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(2px);
+  }
+}
+
+/* Scrolled-to chapters stop below the sticky year bar */
+.chapter {
+  scroll-margin-top: 90px;
+}
+
+@media (max-width: 600px) {
+  .section-links .container {
+    padding-block: 24px;
+  }
+  .section-link-title {
+    font-size: 22px;
+  }
+}

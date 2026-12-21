@@ -39,6 +39,7 @@ The site has one main page and two sub pages, chosen by the URL hash:
 ```
 Main page: Real economy (/, opens first)
   Hero             title + a card for each sub page; the cards link to the pages
+  SectionLinks     "Indicators" title + round icon; click scrolls down to the tiles
   Snapshot         city scene + reading cards for the chosen year
   YearBar          sticky year slider + play button          ← changes the year
   Real economy     ten pictogram tiles
@@ -96,6 +97,7 @@ src/
   components/
     Hero.jsx                  Main page banner: title on the left, a card per sub page on the
                               right (figures computed from JSON, "Open page" button).
+    SectionLinks.jsx          Links under the main banner that scroll down the page ("Indicators")
     Breadcrumbs.jsx           Sub pages' top bar instead of the banner: "← Back" to the main page and
                               "<main page title> › <page>". The main page is named in full, not "Home"
                               (on the host website "Home" is another page).
