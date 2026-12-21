@@ -147,6 +147,8 @@ src/
     chart/
       ChartModal.jsx          Chart pop-up: yearly/monthly/weekly, year menu, dollars, legend, stats
       LineChart.jsx           SVG line chart with tooltip (mouse hover, or tap/drag on touch)
+      ChartTable.jsx          The same data as a table (the pop-up's Chart / Table switch);
+                              monthly and weekly data one year at a time
     Icon.jsx                  One pictogram icon
     GrowBar.jsx               Bar fill that grows from 0 when it appears
 

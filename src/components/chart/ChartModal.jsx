@@ -5,6 +5,7 @@ import { INDICATORS_BY_ID, SECTIONS } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions, rateChangeMonths } from '../../lib/currency.js';
 import { indicatorTitle, joinList, locale, sectionLabel, seriesName, t } from '../../i18n/index.js';
 import { formatAmount, formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
+import ChartTable from './ChartTable.jsx';
 import LineChart from './LineChart.jsx';
 
 const CLOSE_ANIMATION_MS = 300;
@@ -21,6 +22,7 @@ function defaultView(indicator) {
     variantIndex: 0,
     year: ALL_YEARS,
     inUsd: false,
+    showTable: false, // "Chart" / "Table" switch
     visible: indicator.variants[0].series.map(() => true),
   };
 }
@@ -127,8 +129,11 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
   const seriesNames = variant.series.map(seriesName);
 
   const years = isDetailed ? [...new Set(variant.rows.map((row) => row[0].slice(0, 4)))] : [];
-  const showsOneYear = isDetailed && view.year !== ALL_YEARS;
-  const rows = showsOneYear ? variant.rows.filter((row) => row[0].startsWith(view.year)) : variant.rows;
+  // The table shows monthly / weekly data one year at a time: the latest year until one is picked.
+  const tableYearOnly = view.showTable && isDetailed;
+  const year = tableYearOnly && view.year === ALL_YEARS ? years[years.length - 1] : view.year;
+  const showsOneYear = isDetailed && year !== ALL_YEARS;
+  const rows = showsOneYear ? variant.rows.filter((row) => row[0].startsWith(year)) : variant.rows;
   const visibleSeries = variant.series.map((_, i) => i).filter((i) => view.visible[i]);
 
   const valueOf = (row, seriesIndex) => {
@@ -143,6 +148,13 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
       return period.length > 7 ? `${Number(period.slice(8))} ${month}` : month;
     }
     return period.length > 7 ? period.slice(0, 7) : period;
+  };
+
+  /** Full period for the table: "2018", "Jan 2023", "14 Jul 2023". */
+  const periodLabel = (period) => {
+    if (period.length < 7) return period;
+    const month = `${monthName(Number(period.slice(5, 7)))} ${period.slice(0, 4)}`;
+    return period.length > 7 ? `${Number(period.slice(8))} ${month}` : month;
   };
 
   return (
@@ -175,13 +187,26 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
             </button>
           </>
         )}
+        <div className="view-switch" role="group" aria-label={t('chart.viewAs')}>
+          {[false, true].map((table) => (
+            <button
+              key={String(table)}
+              className={view.showTable === table ? 'is-active' : ''}
+              aria-pressed={view.showTable === table}
+              onClick={() => updateView({ showTable: table })}
+            >
+              <ViewIcon table={table} />
+              {t(table ? 'chart.showTable' : 'chart.showChart')}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isDetailed && (
         <div className="year-picker">
           <label htmlFor="chart-year">{t('chart.year')}</label>
-          <select id="chart-year" value={view.year} onChange={(event) => updateView({ year: event.target.value })}>
-            <option value={ALL_YEARS}>{t('chart.allYears')}</option>
+          <select id="chart-year" value={year} onChange={(event) => updateView({ year: event.target.value })}>
+            {!tableYearOnly && <option value={ALL_YEARS}>{t('chart.allYears')}</option>}
             {years.map((year) => (
               <option key={year} value={year}>
                 {year}
@@ -202,16 +227,30 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
           ))}
       </div>
 
-      <LineChart
-        rows={rows}
-        seriesNames={seriesNames}
-        visibleSeries={visibleSeries}
-        valueOf={valueOf}
-        inUsd={inUsd}
-        unit={variant.unit}
-        labelOf={labelOf}
-        animationKey={animationKey}
-      />
+      {view.showTable ? (
+        <ChartTable
+          key={`table-${animationKey}`} /* not the bare number: ChartStats below is keyed by it */
+          rows={rows}
+          seriesNames={seriesNames}
+          visibleSeries={visibleSeries}
+          valueOf={valueOf}
+          inUsd={inUsd}
+          unit={variant.unit}
+          granularity={variant.granularity}
+          periodLabel={periodLabel}
+        />
+      ) : (
+        <LineChart
+          rows={rows}
+          seriesNames={seriesNames}
+          visibleSeries={visibleSeries}
+          valueOf={valueOf}
+          inUsd={inUsd}
+          unit={variant.unit}
+          labelOf={labelOf}
+          animationKey={animationKey}
+        />
+      )}
 
       <ChartStats
         key={animationKey}
@@ -233,6 +272,22 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
     </>
   );
 });
+
+/** Small icon for the Chart / Table switch: a line, or a grid. */
+function ViewIcon({ table }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {table ? (
+        <>
+          <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+          <path d="M1.5 6.5h13M1.5 10h13M6 6.5v7" />
+        </>
+      ) : (
+        <path d="M1.5 13.5l4-5 3 3 6-8" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}
 
 /** Peak, low, latest and total change for the first visible series. */
 function ChartStats({ rows, variant, seriesIndex, seriesNames, valueOf, inUsd }) {

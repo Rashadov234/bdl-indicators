@@ -147,6 +147,93 @@
   border-radius: 50%;
 }
 
+/* ---- Chart / Table switch (end of the controls row) ----------------------- */
+.view-switch {
+  display: inline-flex;
+  margin-inline-start: auto;
+  padding: 3px;
+  border: 0.8px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  color: var(--muted);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.view-switch button.is-active {
+  background: var(--accent-gradient);
+  color: #fff;
+}
+
+/* ---- Data table ------------------------------------------------------------ */
+.chart-table-area {
+  animation: chart-table-in 0.35s ease-out;
+}
+@keyframes chart-table-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.chart-table-scroll {
+  max-height: 380px;
+  overflow: auto;
+  border: 0.8px solid var(--line);
+  border-radius: 12px;
+}
+.chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.chart-table th,
+.chart-table td {
+  padding: 9px 16px;
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: 0.8px solid var(--line);
+}
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f4f8fb;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-table thead .legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+}
+.chart-table tbody th {
+  font-weight: 700;
+  color: var(--navy);
+}
+.chart-table .is-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.chart-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.chart-table tbody tr:hover {
+  background: #f7fafc;
+}
+
 /* ---- Line chart ---------------------------------------------------------- */
 .chart-area {
   position: relative;
