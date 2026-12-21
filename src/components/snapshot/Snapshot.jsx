@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import READINGS from '../../data/config/snapshot-readings.json';
 import { getYearlySeries } from '../../data/indicators.js';
-import { numberWord } from '../../lib/format.js';
+import { configText, countWord, t } from '../../i18n/index.js';
 import { formatValue } from '../../lib/selectors.js';
 import CityScene from './CityScene.jsx';
 
@@ -50,12 +50,10 @@ export default function Snapshot() {
       <div className="container">
         <div className="snapshot-header">
           <h2>
-            Snapshot for <span>{year}</span>
+            {t('snapshot.title')} <span>{year}</span>
           </h2>
           <p className="note">
-            {numberWord(READINGS.length, { capitalize: true })} headline readings for the chosen year. Bars compare each
-            reading with its all-time high; the BDL bar shows assets as a share of liabilities. Click a card for its
-            full chart.
+            {t('snapshot.intro', { count: countWord(READINGS.length, { capitalize: true }) })}
           </p>
         </div>
 
@@ -77,8 +75,8 @@ export default function Snapshot() {
             }
             return (
               <button key={reading.key} className="reading-card" onClick={openChartOnClick(reading.indicator)}>
-                <small className="reading-label">{reading.label}</small>
-                <b className="reading-value">{value == null ? 'no data' : formatValue(value, reading)}</b>
+                <small className="reading-label">{configText('snapshotReadings', reading.key, null, reading.label)}</small>
+                <b className="reading-value">{value == null ? t('snapshot.noData') : formatValue(value, reading)}</b>
                 <span className="reading-bar">
                   <i className={barLevel(barPercent)} style={{ width: `${barPercent}%` }} />
                 </span>

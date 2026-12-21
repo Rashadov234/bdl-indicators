@@ -28,6 +28,7 @@
 
 /* ---- City scene ---------------------------------------------------------- */
 .city-frame {
+  direction: ltr; /* the city's moving parts are placed from the left */
   background: linear-gradient(180deg, var(--tint) 0%, #ffffff 100%);
   border: 0.8px solid var(--line);
   border-radius: 16px;

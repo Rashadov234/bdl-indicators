@@ -1,10 +1,7 @@
-/* Sub pages' top (Breadcrumbs.jsx): the 28px navy strip, then the "← Back"
-   button and the trail "<main page title> › <this page>". Sizes copy the
-   reference's breadcrumbs (experts-register). */
+/* Sub pages' top (Breadcrumbs.jsx), under the navy language strip: the
+   "← Back" button and the trail "<main page title> › <this page>". Sizes copy
+   the reference's breadcrumbs (experts-register). */
 
-.breadcrumbs {
-  border-top: 28px solid var(--navy);
-}
 .breadcrumbs .container {
   display: flex;
   flex-wrap: wrap;
@@ -57,6 +54,9 @@
   margin: 0 10px;
   color: var(--muted);
   font-weight: 400;
+}
+[dir='rtl'] .breadcrumbs li + li::before {
+  content: '‹';
 }
 .breadcrumbs li a {
   color: var(--accent-deep);

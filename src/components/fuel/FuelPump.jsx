@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useChartOpener } from '../../context/PageContext.jsx';
 import FUEL_PUMP from '../../data/config/fuel-pump.json';
 import { getDetailedVariant, getYearlyVariant } from '../../data/indicators.js';
-import { percentChange, signed } from '../../lib/format.js';
+import { locale, seriesName, t } from '../../i18n/index.js';
+import { formatPercent, percentChange } from '../../lib/format.js';
 import GrowBar from '../GrowBar.jsx';
 
 // Rows are [period, price of fuel 0, price of fuel 1, ...]; fuel i is row[i + 1].
@@ -13,10 +14,9 @@ const yearEndRows = getYearlyVariant(FUEL_ID).rows;
 const lastNotice = notices.length - 1;
 const yearSpanLabel = `${yearEndRows[0][0]}–${yearEndRows[yearEndRows.length - 1][0]}`;
 
-/** "7 January 2021" from "2021-01-07". */
+/** "7 January 2021" from "2021-01-07", in the current language. */
 const longDate = (isoDate) =>
-  new Date(`${isoDate}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const firstNoticeDate = longDate(notices[0][0]);
+  new Date(`${isoDate}T12:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
 const highestYearEnd = (fuelIndex) => Math.max(...yearEndRows.map((row) => row[fuelIndex + 1]));
 
@@ -40,38 +40,40 @@ export default function FuelPump() {
   return (
     <div className="card fuel-pump">
       <div className="fuel-pump-display">
-        <h3>At the pump</h3>
+        <h3>{t('fuel.title')}</h3>
 
         <div className="pill-row">
           {fuelNames.map((name, i) => (
             <button key={name} className={`pill${i === fuelIndex ? ' is-active' : ''}`} onClick={() => setFuelIndex(i)}>
-              {name}
+              {seriesName(name)}
             </button>
           ))}
         </div>
 
         <div className="pump-screen">
-          <small>Price notice of {longDate(notice[0])}</small>
+          <small>{t('fuel.notice', { date: longDate(notice[0]) })}</small>
           <RollingDigits value={price} />
-          <small>LBP · official price</small>
+          <small>{t('fuel.unit')}</small>
         </div>
 
         <button className="pill pump-chart-button" onClick={openChartOnClick(FUEL_ID)}>
-          Open full chart →
+          {t('common.openFullChart')}
         </button>
       </div>
 
       <div className="fuel-pump-history">
-        <b>Scrub through every weekly price notice, {yearSpanLabel}</b>
+        <b>{t('fuel.scrub', { span: yearSpanLabel })}</b>
+        {/* Time runs left to right in both languages, like the charts */}
         <input
+          dir="ltr"
           type="range"
           min="0"
           max={lastNotice}
           value={noticeIndex}
-          aria-label="Weekly price notice"
+          aria-label={t('fuel.sliderLabel')}
           onChange={(event) => setNoticeIndex(Number(event.target.value))}
         />
-        <div className="notice-year-ticks">
+        <div className="notice-year-ticks" dir="ltr">
           {YEAR_TICKS.map((tick) => (
             <span key={tick.year} style={{ left: `${tick.leftPercent}%` }}>
               {tick.year}
@@ -79,11 +81,14 @@ export default function FuelPump() {
           ))}
         </div>
         <div className="note">
-          {fuelNames[fuelIndex]}: {signed(changeSinceFirst, { grouped: true })}% since the first notice on{' '}
-          {firstNoticeDate}
+          {t('fuel.sinceFirst', {
+            fuel: seriesName(fuelNames[fuelIndex]),
+            change: formatPercent(changeSinceFirst, { signed: true, grouped: true }),
+            date: longDate(notices[0][0]),
+          })}
         </div>
 
-        <b className="year-end-title">Year-end price, {yearSpanLabel}</b>
+        <b className="year-end-title">{t('fuel.yearEnd', { span: yearSpanLabel })}</b>
         <div>
           {yearEndRows.map((row) => {
             const yearPrice = row[fuelIndex + 1];
@@ -112,7 +117,7 @@ export default function FuelPump() {
 function RollingDigits({ value }) {
   const text = value.toLocaleString('en');
   return (
-    <div className="pump-digits">
+    <div className="pump-digits" dir="ltr">
       {[...text].map((char, i) =>
         char === ',' ? (
           <span key={`${text.length}-${i}`} className="pump-digit-separator">

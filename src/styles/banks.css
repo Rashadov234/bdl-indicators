@@ -72,6 +72,9 @@
     transform: translateX(4px);
     border-color: var(--accent);
   }
+  [dir='rtl'] .deposit-legend button:hover {
+    transform: translateX(-4px);
+  }
 }
 @media (max-width: 820px) {
   .banks-layout {

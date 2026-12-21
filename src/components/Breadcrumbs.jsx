@@ -1,27 +1,28 @@
-import { MAIN_PAGE, pageHref } from '../context/PageContext.jsx';
-import HEADLINE_FIGURES from '../data/config/headline-figures.json';
-import { MAIN_TITLE } from './Hero.jsx';
-
-/** Page names, by page id: the label of each page's card in headline-figures.json. */
-const PAGE_LABELS = Object.fromEntries(HEADLINE_FIGURES.map((figure) => [figure.chapter, figure.label]));
+import { MAIN_PAGE, pageHref, usePage } from '../context/PageContext.jsx';
+import { t } from '../i18n/index.js';
+import { pageLabel } from '../lib/headlines.js';
+import Link from './Link.jsx';
 
 /**
  * Bar at the top of a sub page: a "← Back" button to the main page and the
  * trail "<main page title> › <this page>". The main page goes by its full
  * title, not "Home": on the host website, "Home" is a different page.
  */
-export default function Breadcrumbs({ page }) {
+export default function Breadcrumbs() {
+  const { page, language } = usePage();
+  const mainHref = pageHref(MAIN_PAGE, language);
+
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
+    <nav className="breadcrumbs" aria-label={t('nav.breadcrumb')}>
       <div className="container">
-        <a className="back-button" href={pageHref(MAIN_PAGE)}>
-          <span aria-hidden="true">←</span> Back
-        </a>
+        <Link className="back-button" href={mainHref}>
+          <span aria-hidden="true">{t('nav.backArrow')}</span> {t('nav.back')}
+        </Link>
         <ol>
           <li>
-            <a href={pageHref(MAIN_PAGE)}>{MAIN_TITLE}</a>
+            <Link href={mainHref}>{t('hero.title')}</Link>
           </li>
-          <li aria-current="page">{PAGE_LABELS[page]}</li>
+          <li aria-current="page">{pageLabel(page)}</li>
         </ol>
       </div>
     </nav>

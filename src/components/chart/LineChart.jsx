@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { seriesColor } from '../../constants/settings.js';
+import { t, unitName } from '../../i18n/index.js';
 import { formatAmount, formatNumber, formatUsdBillions } from '../../lib/format.js';
 
 const DEFAULT_SIZE = { width: 800, height: 320 }; // until measured; the real height comes from CSS
@@ -103,11 +104,8 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   const { width: chartWidth, height: chartHeight } = size ?? DEFAULT_SIZE;
   const count = rows.length;
 
-  // Y-axis labels: plain numbers in the data's own unit (the unit is written above the axis).
-  const formatTick = useMemo(
-    () => (value) => (inUsd ? `$${formatNumber(value)}bn` : formatNumber(value)),
-    [inUsd],
-  );
+  // Y-axis labels: plain numbers; the unit (or "billion US dollars") is written above the axis.
+  const formatTick = formatNumber;
   const scales = useMemo(
     () => buildScales(rows, visibleSeries, valueOf, { width: chartWidth, height: chartHeight }, formatTick),
     [rows, visibleSeries, valueOf, chartWidth, chartHeight, formatTick],
@@ -229,10 +227,11 @@ export default function LineChart({ rows, seriesNames, visibleSeries, valueOf, i
   if (hoveredRow) lastHoveredRow.current = hoveredRow;
   const tipRow = hoveredRow ?? lastHoveredRow.current;
   const formatTip = (value) => (inUsd ? formatUsdBillions(value) : formatAmount(value, unit));
-  const axisUnit = inUsd ? 'billion US dollars' : unit;
+  const axisUnit = inUsd ? t('chart.usdAxis') : unitName(unit);
 
   return (
-    <div className="chart-area">
+    // Charts read left to right in both languages (time runs left to right).
+    <div className="chart-area" dir="ltr">
       {axisUnit && <div className="chart-axis-unit">{axisUnit}</div>}
       <svg
         className="line-chart"

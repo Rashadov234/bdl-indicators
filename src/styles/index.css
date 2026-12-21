@@ -1,6 +1,7 @@
 /* All page styles, imported once from src/main.jsx.
    One file per part of the page, in the order the parts appear. */
 @import './base.css';
+@import './language-strip.css';
 @import './hero.css';
 @import './breadcrumbs.css';
 @import './section-links.css';

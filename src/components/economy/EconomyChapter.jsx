@@ -3,7 +3,7 @@ import { useYear } from '../../context/PageContext.jsx';
 import { BASELINE_YEAR } from '../../constants/settings.js';
 import ECONOMY_TILES from '../../data/config/economy-tiles.json';
 import { getYearlySeries } from '../../data/indicators.js';
-import { numberWord } from '../../lib/format.js';
+import { countWord, t } from '../../i18n/index.js';
 import ChapterSection from '../ChapterSection.jsx';
 import IndicatorTile from './IndicatorTile.jsx';
 
@@ -68,14 +68,11 @@ export default function EconomyChapter() {
     <ChapterSection id="economy">
       <div className="chapter-header">
         <div>
-          <h2>{numberWord(tiles.length, { capitalize: true })} gauges of daily life</h2>
-          <p>
-            Each row of icons is that indicator's own record: ten lit icons equal its all-time peak. Badges compare the
-            chosen year with {BASELINE_YEAR}, the last year before the crisis.
-          </p>
+          <h2>{t('economy.title', { count: countWord(tiles.length, { capitalize: true }) })}</h2>
+          <p>{t('economy.intro', { baseline: BASELINE_YEAR })}</p>
         </div>
         <button className={`pill${isRanked ? ' is-active' : ''}`} onClick={toggleRanking}>
-          Rank by distance from peak
+          {t('economy.rank')}
         </button>
       </div>
 

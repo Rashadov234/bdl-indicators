@@ -2,7 +2,8 @@ import { BASELINE_YEAR } from '../../constants/settings.js';
 import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant, yearlyRange } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
-import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
+import { seriesName, t } from '../../i18n/index.js';
+import { formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
 import GrowBar from '../GrowBar.jsx';
 
 /** Smallest bar width in %, so a category worth almost nothing still shows a sliver. */
@@ -43,8 +44,9 @@ export default function BalanceLineCard({ id, indicator, title, description, col
         <div className="big-number balance-line-total">{formatUsdBillions(totalFor(row))}</div>
         <div className="note">
           {shownYear}
-          {year !== shownYear ? ' (nearest year with data)' : ''}
-          {change != null && ` · ${signed(change)}% vs ${BASELINE_YEAR}`}
+          {year !== shownYear ? t('common.nearestYear') : ''}
+          {change != null &&
+            ` · ${t('common.vsYear', { change: formatPercent(change, { signed: true }), year: BASELINE_YEAR })}`}
         </div>
       </div>
 
@@ -52,7 +54,7 @@ export default function BalanceLineCard({ id, indicator, title, description, col
         {variant.series.map((name, i) => (
           <div key={name} className="race-row">
             <div className="race-label">
-              <span>{name}</span>
+              <span>{seriesName(name)}</span>
               <b>{formatUsdBillions(values[i])}</b>
             </div>
             <div className="race-track">
@@ -68,7 +70,7 @@ export default function BalanceLineCard({ id, indicator, title, description, col
       </div>
 
       <button className="pill align-start" onClick={openChartOnClick(indicator)}>
-        Open full chart →
+        {t('common.openFullChart')}
       </button>
     </div>
   );

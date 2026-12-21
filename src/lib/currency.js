@@ -4,6 +4,7 @@
  * "YYYY-MM" month on, until the next entry).
  */
 import EXCHANGE_RATES from '../data/exchange-rates.json';
+import { joinList, locale, t } from '../i18n/index.js';
 
 /**
  * The official rate (LBP per $) in force for a period.
@@ -23,11 +24,11 @@ export function lbpBillionsToUsdBillions(lbpBillions, period) {
   return lbpBillions / officialRate(period);
 }
 
-/** "February 2023" from "2023-02"; `monthsBack: 1` gives the month before ("January 2023"). */
+/** "February 2023" from "2023-02" (in the current language); `monthsBack: 1` gives the month before. */
 function monthLabel(month, { monthsBack = 0 } = {}) {
   const [year, monthNumber] = month.split('-').map(Number);
   const date = new Date(Date.UTC(year, monthNumber - 1 - monthsBack, 15));
-  return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return date.toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 /**
@@ -37,12 +38,13 @@ function monthLabel(month, { monthsBack = 0 } = {}) {
 export function describeRates() {
   const parts = EXCHANGE_RATES.map((entry, i) => {
     const rate = entry.rate.toLocaleString('en');
-    if (i > 0) return `${rate} from ${monthLabel(entry.from)}`;
+    if (i > 0) return t('rates.from', { rate, month: monthLabel(entry.from) });
     const next = EXCHANGE_RATES[1];
-    return next ? `${rate} LBP/$ until ${monthLabel(next.from, { monthsBack: 1 })}` : `${rate} LBP/$`;
+    return next
+      ? t('rates.until', { rate, month: monthLabel(next.from, { monthsBack: 1 }) })
+      : t('rates.only', { rate });
   });
-  if (parts.length === 1) return parts[0];
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return joinList(parts);
 }
 
 /** The months in which the official rate changed: ["February 2023", "January 2024"]. */

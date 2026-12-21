@@ -108,6 +108,10 @@
   cursor: pointer;
   transition: border-color 0.2s;
 }
+[dir='rtl'] .year-picker select {
+  background-position: left 14px center;
+  padding: 8px 14px 8px 40px;
+}
 .year-picker select:hover,
 .year-picker select:focus {
   border-color: var(--accent);

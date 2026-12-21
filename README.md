@@ -28,33 +28,33 @@ Then open the address Vite prints (usually http://localhost:5173).
 | `npm run preview` | Serves the production build locally |
 | `npm run check-data` | Checks every JSON file in `src/data/` for mistakes (no `npm install` needed) |
 
-**Deploying (Vercel).** Import the repository in Vercel; it detects Vite (build command `npm run build`, output folder `dist`). No environment variables are needed. Each push rebuilds the site, so data edits go live when they are pushed.
+**Deploying (Vercel).** Import the repository in Vercel; it detects Vite (build command `npm run build`, output folder `dist`). No environment variables are needed. Each push rebuilds the site, so data edits go live when they are pushed. `vercel.json` sends every path (`/en/banks`, `/ar/fuel` …) to `index.html`, so pages opened directly or reloaded still work; another host needs the same "single-page app" rewrite.
 
 ## How the page works
 
 The page is one React app. One piece of shared state drives everything: **the chosen year**.
 
-The site has one main page and two sub pages, chosen by the URL hash:
+The site has one main page and three sub pages, in English and Arabic. The URL path names both: `/en/` is the main page in English, `/ar/banks` the bank-deposits page in Arabic. `/` and old `#banks` links redirect to the `/en/` version. Every page starts with a navy strip holding the link to the same page in the other language.
 
 ```
-Main page: Real economy (/, opens first)
+Main page: Real economy (/en/, /ar/; opens first)
   Hero             title + a card for each sub page; the cards link to the pages
   SectionLinks     "Indicators" title + round icon; click scrolls down to the tiles
   Snapshot         city scene + reading cards for the chosen year
   YearBar          sticky year slider + play button          ← changes the year
   Real economy     ten pictogram tiles
 
-Sub page: Fuel prices (#fuel)
+Sub page: Fuel prices (/en/fuel, /ar/fuel)
   Breadcrumbs      "← Back" + "Lebanon's economy, as BDL counts it › Fuel prices" (no banner)
   At the pump      rolling price display, weekly-notice slider, year-end bars
                    (no year bar: the card has its own weekly slider)
 
-Sub page: Bank deposits (#banks)
+Sub page: Bank deposits (/en/banks, /ar/banks)
   Breadcrumbs      "← Back" + main page › Bank deposits
   YearBar
   Bank deposits    100-coin waffle of deposits
 
-Sub page: BDL balance sheet (#balance-sheet)
+Sub page: BDL balance sheet (/en/balance-sheet, /ar/balance-sheet)
   Breadcrumbs      "← Back" + main page › BDL balance sheet
   YearBar
   Section links    Balance Sheet · Gold · BDL Loans · Deposits At BDL (scroll to each part)
@@ -63,19 +63,33 @@ Sub page: BDL balance sheet (#balance-sheet)
 ChartModal         chart pop-up on every page, opened from almost anything clickable
 ```
 
-`src/context/PageContext.jsx` holds that shared state: the year, the year player, the current page (read from the URL hash, e.g. `#banks`), and the chart pop-up. Components read it through three hooks:
+`src/context/PageContext.jsx` holds that shared state: the year, the year player, the current page and language (read from the URL path, e.g. `/ar/banks`), and the chart pop-up. Components read it through three hooks:
 
 | Hook | Gives | Use it for |
 | --- | --- | --- |
 | `useYear()` | `{ year, setYear, isPlaying, togglePlay }` | Anything drawn for the chosen year |
 | `useSliderYear()` | the year exactly as the slider shows it | Only the slider and its label |
-| `usePage()` | `{ page }` | Choosing what to render; the hero |
+| `usePage()` | `{ page, language, navigate }` | Choosing what to render; links (`<Link>`) |
 | `useChart()` | `{ chart, closeChart }` | Only the chart pop-up itself |
 | `useOpenChart()` | `openChart(id, origin, delayMs)` (never changes) | Anything that opens a chart |
 
 The state is split this way so that a change only re-renders what depends on it: dragging the year doesn't touch the hero cards, and opening or closing a chart re-renders nothing but the pop-up. `useYear()`'s `year` is *deferred*: while you drag, the slider moves at once and the charts catch up when the browser has time, so dragging stays smooth. Any card opens a chart with `useChartOpener()`, which makes the pop-up grow out of the point that was clicked.
 
-Pages are switched by plain links (`pageHref(id)` in `PageContext.jsx`: `#` for the main page, `#fuel`, `#banks` or `#balance-sheet` for a sub page), so the browser's back button, bookmarks and "open in new tab" work. Only the current page is rendered, so leaving a page resets its local state, such as the fuel picked in the fuel pump. The chosen year is shared and carries over between pages.
+Pages are switched by links (`<Link href={pageHref(id, language)}>`: `/en/` for the main page, `/en/fuel`, `/en/banks` or `/en/balance-sheet` for a sub page). `<Link>` changes the page without reloading, and the browser's back button, bookmarks and "open in new tab" work. Only the current page is rendered, so leaving a page (or switching language) resets its local state, such as the fuel picked in the fuel pump. The chosen year is shared and carries over between pages and languages.
+
+### Languages (English and Arabic)
+
+All text goes through `src/i18n/index.js`; nothing on the page is written directly in a component.
+
+| What | Where the English is | Where the Arabic is |
+| --- | --- | --- |
+| Interface text (titles, buttons, notes) | `src/i18n/en.js` | `src/i18n/ar.js` (same keys) |
+| Indicator titles, series names, units, section labels | the data files | `src/data/i18n/ar.json` |
+| Card, tile and snapshot labels | `src/data/config/*.json` | `src/data/i18n/ar.json` |
+
+Components call `t('key', { name: value })` for interface text, and `indicatorTitle()`, `seriesName()`, `unitName()`, `configText()` for data labels. `npm run check-data` fails if any key or label has no Arabic version.
+
+Arabic pages are right to left (`<html dir="rtl">`), with Western digits as used in Lebanon. Charts, sliders and year axes keep time running left to right in both languages. Numbers with a sign or "%" are wrapped by `formatPercent()` so right-to-left text can't reorder them; use it rather than writing `` `${n}%` `` by hand.
 
 Data flows one way:
 
@@ -93,9 +107,15 @@ scripts/validate-data.mjs     The `npm run check-data` checker
 src/
   main.jsx                    Entry point: mounts <App /> and loads the styles
   App.jsx                     Main page and sub pages, top to bottom
-  context/PageContext.jsx     Shared state (year, player, current page, chart pop-up)
+  context/PageContext.jsx     Shared state (year, player, current page and language, chart pop-up) and
+                              the URL routing (/en/…, /ar/…)
+  i18n/
+    index.js                  Languages, t(), data-label lookups, isolate() for numbers in Arabic
+    en.js, ar.js              Interface text in each language
 
   components/
+    LanguageStrip.jsx         Navy strip on every page with the English / العربية switch
+    Link.jsx                  Link to a page of the site (no reload)
     Hero.jsx                  Main page banner: title on the left, a card per sub page on the
                               right (figures computed from JSON, "Open page" button).
     SectionLinks.jsx          Row of links (title + round icon) that scroll to parts of a page:
@@ -131,14 +151,16 @@ src/
     GrowBar.jsx               Bar fill that grows from 0 when it appears
 
   data/                       All figures and settings, as JSON (see below)
+    i18n/ar.json              Arabic names for indicators, series, units, sections and cards
     indicators.js             Loads the JSON and exposes lookup helpers
 
   lib/
     selectors.js              selectValue / formatValue: read config "value" selectors
     currency.js               Official lira/dollar rates, conversion, rate sentences
-    format.js                 Number formatting (15.2K, $96.9bn, +12, "six")
+    format.js                 Number formatting in the current language (amounts, $96.9bn, percentages)
+    headlines.js              The headline card (and name) of each page
     cityLayout.js             Fixed (seeded) layout of the city scene drawing
-    scroll.js                 Scrolling to the year bar
+    scroll.js                 id of the year bar
 
   constants/
     settings.js               Values from settings.json, plus the computed year-slider range
@@ -280,7 +302,7 @@ Each rate applies from its `from` month until the next entry. Every dollar figur
 | `baselineYear` | Year the "+12% vs 2018" badges compare with. |
 | `firstYear`, `lastYear` | Range of the year slider. `"auto"` = the years covered by the snapshot readings' yearly data, so adding a year there extends the slider. A number fixes it. |
 | `seriesColors` | Line colours in charts, in series order. |
-| `chapters` | The pages, in order. The first is the main page that opens first; the others are sub pages. `id` is also the URL hash (`#banks`) and matches a chapter component, so don't change it. A chapter's name on the page is the `label` of its card in `config/headline-figures.json`. |
+| `chapters` | The pages, in order. The first is the main page that opens first; the others are sub pages. `id` is also the page's URL (`/en/banks`) and matches a chapter component, so don't change it. A chapter's name on the page is the `label` of its card in `config/headline-figures.json`. |
 
 ### Value selectors (used by the config files)
 
@@ -400,7 +422,8 @@ The cash-race card compares the two series. The "In 2020 … overtook" sentence 
 **Add a new indicator.**
 1. Copy a file in `src/data/indicators/`, rename it to the new id, set `id` to the same id, and fill in the rest.
 2. Add the id to its section's `indicators` list in `sections.json`.
-3. Run `npm run check-data`.
+3. Add its Arabic title, and the Arabic of any new series name or unit, to `src/data/i18n/ar.json`.
+4. Run `npm run check-data`: it lists anything still missing, Arabic included.
 
 The page doesn't list indicators by itself, so a new one only appears once something links to it: add an entry to `economy-tiles.json` (a tile) or `snapshot-readings.json` (a snapshot card), or give it a card in a chapter component.
 

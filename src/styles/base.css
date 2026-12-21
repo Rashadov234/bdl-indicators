@@ -111,6 +111,11 @@ a {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* Drawings (charts, the scale, the city) keep left-to-right geometry and text
+   anchoring in Arabic too; only the page around them mirrors. */
+svg {
+  direction: ltr;
+}
 input[type='range'] {
   touch-action: pan-y; /* sideways drags move the slider, vertical drags scroll the page */
 }

@@ -1,6 +1,7 @@
 import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
+import { t } from '../../i18n/index.js';
 import { formatUsdBillions } from '../../lib/format.js';
 
 const SCALE_INDICATOR = 'assets-vs-liabilities';
@@ -38,7 +39,7 @@ export default function BalanceScale() {
         className="balance-scale"
         viewBox="0 0 600 330"
         role="img"
-        aria-label="Balance scale comparing assets and liabilities"
+        aria-label={t('scale.label')}
       >
         <polygon points="285,300 315,300 300,90" fill="var(--navy)" />
         <rect x="230" y="300" width="140" height="12" rx="6" fill="var(--navy)" />
@@ -46,23 +47,23 @@ export default function BalanceScale() {
           <rect x="80" y="84" width="440" height="12" rx="6" fill="var(--accent)" />
           <circle cx="300" cy="90" r="10" fill="var(--navy)" />
         </g>
-        <Pan transform={panPosition(-1)} color="var(--green)" value={formatUsdBillions(assets)} label="Assets" />
-        <Pan transform={panPosition(1)} color="var(--red)" value={formatUsdBillions(liabilities)} label="Liabilities" />
+        <Pan transform={panPosition(-1)} color="var(--green)" value={formatUsdBillions(assets)} label={t('scale.assets')} />
+        <Pan transform={panPosition(1)} color="var(--red)" value={formatUsdBillions(liabilities)} label={t('scale.liabilities')} />
       </svg>
 
       <div className="scale-caption">
         {row ? (
           <>
-            {year}: {gap > 0 ? 'liabilities exceed assets by' : 'assets exceed liabilities by'}{' '}
+            {t(gap > 0 ? 'scale.liabilitiesExceed' : 'scale.assetsExceed', { year })}{' '}
             <span style={{ color: gap > 0 ? 'var(--red-ink)' : 'var(--green)' }}>{formatUsdBillions(Math.abs(gap))}</span>
           </>
         ) : (
-          `No data for ${year}`
+          t('common.noDataFor', { year })
         )}
       </div>
 
       <button className="pill scale-chart-button" onClick={openChartOnClick(SCALE_INDICATOR)}>
-        Open full chart →
+        {t('common.openFullChart')}
       </button>
     </div>
   );

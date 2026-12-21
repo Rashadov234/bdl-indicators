@@ -3,7 +3,8 @@ import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import DEPOSIT_CONFIG from '../../data/config/deposit-categories.json';
 import { getYearlyVariant, yearlyRange } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions } from '../../lib/currency.js';
-import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
+import { seriesName, t } from '../../i18n/index.js';
+import { formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
 import ChapterSection from '../ChapterSection.jsx';
 
 // Rows are [year, value of series 0, value of series 1, ...]; series i is row[i + 1].
@@ -86,11 +87,8 @@ export default function BanksChapter() {
     <ChapterSection id="banks">
       <div className="chapter-header">
         <div>
-          <h2>Where the deposits went</h2>
-          <p>
-            Every coin is 1% of all deposits in Lebanese commercial banks. Pick a year to reshuffle; hover or tap a
-            category to light up its coins.
-          </p>
+          <h2>{t('banks.title')}</h2>
+          <p>{t('banks.intro')}</p>
         </div>
       </div>
 
@@ -123,13 +121,16 @@ export default function BanksChapter() {
         </div>
 
         <div className="card banks-summary">
-          <div className="note">Total deposits, at BDL's official rate of the time</div>
+          <div className="note">{t('banks.total')}</div>
           <div className="big-number">{formatUsdBillions(totalUsd)}</div>
           <div>
             <b>{shownYear}</b>
-            {year !== shownYear ? ' (nearest year with data)' : ''} ·{' '}
-            {signed(percentChange(totalUsd, firstYearUsd))}% vs {FIRST_DATA_YEAR} in dollars ·{' '}
-            <b>{foreignCurrencyShare.toFixed(1)}%</b> held in foreign currency
+            {year !== shownYear ? t('common.nearestYear') : ''} ·{' '}
+            {t('banks.vsFirst', {
+              change: formatPercent(percentChange(totalUsd, firstYearUsd), { signed: true }),
+              year: FIRST_DATA_YEAR,
+            })}{' '}
+            · <b>{formatPercent(foreignCurrencyShare, { decimals: 1 })}</b> {t('banks.heldInForeign')}
           </div>
 
           <div className="deposit-legend" onPointerLeave={onLegendPointerLeave}>
@@ -143,19 +144,16 @@ export default function BanksChapter() {
                 onClick={() => onLegendClick(i)}
               >
                 <span className="legend-dot" style={{ background: category.color }} />
-                {category.name}
-                <b>{shares[i].toFixed(1)}%</b>
+                {seriesName(category.name)}
+                <b>{formatPercent(shares[i], { decimals: 1 })}</b>
               </button>
             ))}
           </div>
 
           <button className="pill is-active align-start" onClick={openChartOnClick(DEPOSITS_ID)}>
-            Open full chart →
+            {t('common.openFullChart')}
           </button>
-          <div className="note">
-            Dollar values divide lira figures by the official rate in force: {describeRates()}. The jumps in the lira
-            series at those dates are revaluations, not new money.
-          </div>
+          <div className="note">{t('banks.rateNote', { rates: describeRates() })}</div>
         </div>
       </div>
     </ChapterSection>

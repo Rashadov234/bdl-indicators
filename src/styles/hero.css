@@ -6,7 +6,6 @@
 .hero {
   background: var(--header-wash);
   color: var(--ink);
-  border-top: 28px solid var(--navy);
   border-bottom: 0.8px solid var(--line);
 }
 .hero .container {
@@ -53,6 +52,9 @@
   inset: 0 0 auto 0;
   height: 4px;
   background: linear-gradient(to right, var(--strip), transparent);
+}
+[dir='rtl'] .hero-card::before {
+  background: linear-gradient(to left, var(--strip), transparent);
 }
 .hero-card:hover,
 .hero-card:focus-visible {

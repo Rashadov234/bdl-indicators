@@ -1,5 +1,5 @@
 import { lbpBillionsToUsdBillions } from './currency.js';
-import { formatAmount, formatUsdBillions } from './format.js';
+import { formatAmount, formatPercent, formatUsdBillions } from './format.js';
 
 /**
  * Reads one number from a data row using a selector from the JSON config.
@@ -30,6 +30,6 @@ export function selectValue(row, selector = { series: 0 }) {
  */
 export function formatValue(value, { format = 'compact', unit = '' } = {}) {
   if (format === 'usd') return formatUsdBillions(value);
-  if (format === 'percent') return `${Math.round(value * 100)}%`;
+  if (format === 'percent') return formatPercent(value * 100);
   return formatAmount(value, unit);
 }

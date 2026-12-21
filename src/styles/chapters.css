@@ -40,6 +40,11 @@ main.container {
   line-height: 1;
   color: var(--accent);
 }
+/* Arabic amounts are longer ("35.2 مليار دولار" vs "$35.2bn"): a size that fits one line */
+[lang='ar'] .big-number {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.2;
+}
 
 @media (max-width: 600px) {
   main.container {

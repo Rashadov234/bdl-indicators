@@ -1,5 +1,16 @@
-import { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settings.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, setLanguage, t } from '../i18n/index.js';
 
 /*
  * Page-wide state, split into several contexts so that a change only re-renders
@@ -15,12 +26,15 @@ import { CHAPTERS, FIRST_YEAR, LAST_YEAR, START_YEAR } from '../constants/settin
  *
  *   useSliderYear()    – the year the slider shows, updated instantly
  *
- *   usePage()          – { page }
+ *   usePage()          – { page, language, navigate }
  *       page            the page shown: the main page (the first chapter in
- *                       settings.json, the real economy) or a sub page, read
- *                       from the URL hash (#banks, #balance-sheet). Pages are
- *                       changed by plain links (see pageHref), so the browser's
- *                       back button and "open in new tab" work.
+ *                       settings.json, the real economy) or a sub page
+ *       language        "en" or "ar"
+ *       navigate        go to a URL inside the site without reloading
+ *                       Both come from the URL path: /en/ is the main page in
+ *                       English, /ar/banks the bank-deposits page in Arabic (see
+ *                       pageHref). Links use <Link> (components/Link.jsx), so
+ *                       the browser's back button and "open in new tab" work.
  *
  *   useChart()         – { chart, closeChart }, for the pop-up itself
  *       chart           the chart pop-up request { id, origin }, or null when closed
@@ -43,19 +57,26 @@ const pageIds = CHAPTERS.map((chapter) => chapter.id);
 /** The main page, opened first: the first chapter in settings.json. */
 export const MAIN_PAGE = pageIds[0];
 
-/** Link target of a page: "#" for the main page, "#banks" for a sub page. */
-export const pageHref = (id) => (id === MAIN_PAGE ? '#' : `#${id}`);
+/** URL of a page in a language: "/en/" for the main page, "/ar/banks" for a sub page. */
+export const pageHref = (id, language) => `/${language}/${id === MAIN_PAGE ? '' : id}`;
 
-/** The page named in the URL hash (#banks), or the main page. */
-function pageFromHash() {
-  const id = window.location.hash.slice(1);
-  return pageIds.includes(id) ? id : MAIN_PAGE;
+/**
+ * Page and language named in the URL path ("/ar/banks"). Anything unknown falls
+ * back to the main page and English; an old "#banks" link still opens its page.
+ */
+function readLocation() {
+  const [first = '', second = ''] = window.location.pathname.split('/').filter(Boolean);
+  const language = LANGUAGES[first] ? first : DEFAULT_LANGUAGE;
+  const name = LANGUAGES[first] ? second : first || window.location.hash.slice(1);
+  const page = pageIds.includes(name) ? name : MAIN_PAGE;
+  return { language, page };
 }
 
-/** On the main page, drops the leftover "#" (or "#economy") from the address bar. */
-function tidyMainPageUrl() {
-  if (pageFromHash() === MAIN_PAGE && window.location.hash !== '') {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+/** Rewrites the address bar to the canonical URL of what is shown (e.g. "/" -> "/en/"). */
+function tidyUrl({ language, page }) {
+  const canonical = pageHref(page, language);
+  if (window.location.pathname !== canonical || window.location.hash) {
+    window.history.replaceState(null, '', canonical + window.location.search);
   }
 }
 
@@ -92,23 +113,47 @@ export function PageProvider({ children }) {
 
   useEffect(() => () => clearInterval(timerRef.current), []);
 
-  // ---- Pages ---------------------------------------------------------------
-  const [page, setPage] = useState(pageFromHash);
+  // ---- Pages and language (from the URL) -----------------------------------
+  const [location, setLocation] = useState(readLocation);
+  const { page, language } = location;
+  // Set during render, before any child reads text or formats a number.
+  setLanguage(language);
 
   // ---- Chart pop-up ------------------------------------------------------
   const [chart, setChart] = useState(null);
 
-  useEffect(() => {
-    tidyMainPageUrl();
-    const onHashChange = () => {
-      setPage(pageFromHash());
-      setChart(null); // a page change (link or back button) closes any open chart
-      tidyMainPageUrl();
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+  /** Show what the current URL names; a page change closes any open chart and starts at the top. */
+  const syncWithUrl = useCallback(() => {
+    const next = readLocation();
+    tidyUrl(next);
+    setLocation((current) =>
+      current.page === next.page && current.language === next.language ? current : next,
+    );
+    setChart(null);
+    window.scrollTo(0, 0);
   }, []);
+
+  /** Goes to a URL inside the site (a new history entry, no reload). */
+  const navigate = useCallback(
+    (href) => {
+      if (href !== window.location.pathname) window.history.pushState(null, '', href);
+      syncWithUrl();
+    },
+    [syncWithUrl],
+  );
+
+  useEffect(() => {
+    tidyUrl(readLocation());
+    window.addEventListener('popstate', syncWithUrl);
+    return () => window.removeEventListener('popstate', syncWithUrl);
+  }, [syncWithUrl]);
+
+  // The document follows the language: <html lang dir> and the tab title.
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = LANGUAGES[language].dir;
+    document.title = t('meta.title');
+  }, [language]);
 
   /**
    * @param id        indicator id
@@ -126,7 +171,7 @@ export function PageProvider({ children }) {
     () => ({ year, setYear, isPlaying, togglePlay }),
     [year, isPlaying, togglePlay],
   );
-  const pageValue = useMemo(() => ({ page }), [page]);
+  const pageValue = useMemo(() => ({ page, language, navigate }), [page, language, navigate]);
   const chartValue = useMemo(() => ({ chart, closeChart }), [chart, closeChart]);
 
   return (

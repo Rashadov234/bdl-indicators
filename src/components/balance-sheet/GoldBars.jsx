@@ -2,7 +2,8 @@ import { BASELINE_YEAR } from '../../constants/settings.js';
 import { useChartOpener, useYear } from '../../context/PageContext.jsx';
 import { getYearlyVariant } from '../../data/indicators.js';
 import { lbpBillionsToUsdBillions } from '../../lib/currency.js';
-import { formatUsdBillions, percentChange, signed } from '../../lib/format.js';
+import { t } from '../../i18n/index.js';
+import { formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
 
 const GOLD_INDICATOR = 'gold';
 
@@ -30,21 +31,25 @@ export default function GoldBars({ id }) {
           <path d="M28 24h64l12 34H16z" fill="var(--gold-light)" />
           <path d="M34 28h30l-4 8H30z" fill="#fff6" />
         </svg>
-        <h3>BDL's gold</h3>
+        <h3>{t('gold.title')}</h3>
         <div className="big-number">{current ? formatUsdBillions(current.usd) : '—'}</div>
         {current && (
           <div className="note">
-            {year} · {signed(percentChange(current.usd, baselineValue))}% vs {BASELINE_YEAR}. Tap or click a bar to
-            jump to that year.
+            {t('gold.note', {
+              year,
+              change: formatPercent(percentChange(current.usd, baselineValue), { signed: true }),
+              baseline: BASELINE_YEAR,
+            })}
           </div>
         )}
         <button className="pill gold-chart-button" onClick={openChartOnClick(GOLD_INDICATOR)}>
-          Open full chart →
+          {t('common.openFullChart')}
         </button>
       </div>
 
       <div>
-        <div className="gold-bars">
+        {/* Years run left to right in both languages, like the charts */}
+        <div className="gold-bars" dir="ltr">
           {goldByYear.map((g) => (
             <button
               key={g.year}
@@ -55,9 +60,9 @@ export default function GoldBars({ id }) {
             />
           ))}
         </div>
-        <div className="note gold-axis">
+        <div className="note gold-axis" dir="ltr">
           <span>{firstYear}</span>
-          <span>Value in $ at the official rate</span>
+          <span dir="auto">{t('gold.axis')}</span>
           <span>{lastYear}</span>
         </div>
       </div>

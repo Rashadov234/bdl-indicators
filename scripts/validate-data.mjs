@@ -2,7 +2,7 @@
 // Run with: npm run check-data
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const errors = [];
@@ -175,6 +175,46 @@ rates.forEach((entry, i) => {
   if (!(entry.rate > 0)) fail(where, '"rate" must be a positive number');
   if (i > 0 && entry.from <= rates[i - 1].from) fail(where, 'rates must be in increasing date order');
 });
+
+// ---- Arabic --------------------------------------------------------------------
+// Every label the page shows must have an Arabic version, or /ar/ pages would
+// show English. Interface text: src/i18n/en.js vs ar.js. Data labels: src/data/i18n/ar.json.
+const i18nDir = join(DATA, '..', 'i18n');
+const { default: uiEn } = await import(pathToFileURL(join(i18nDir, 'en.js')));
+const { default: uiAr } = await import(pathToFileURL(join(i18nDir, 'ar.js')));
+for (const key of Object.keys(uiEn)) if (!(key in uiAr)) fail('src/i18n/ar.js', `missing "${key}"`);
+for (const key of Object.keys(uiAr)) if (!(key in uiEn)) fail('src/i18n/ar.js', `"${key}" is not in en.js`);
+
+const ar = readJson('i18n/ar.json');
+if (ar) {
+  const where = 'i18n/ar.json';
+  const need = (group, key, what) => {
+    if (typeof ar[group]?.[key] !== 'string' || !ar[group][key]) fail(where, `"${group}" is missing ${what ?? `"${key}"`}`);
+  };
+  sections.forEach((s) => need('sections', s.id));
+  const units = new Set();
+  for (const [id, indicator] of indicators) {
+    need('indicators', id);
+    for (const variant of indicator.variants ?? []) {
+      (variant.series ?? []).forEach((name) => need('series', name, `the series "${name}" (${id})`));
+      if (variant.unit) units.add(variant.unit);
+    }
+  }
+  for (const tile of readJson('config/economy-tiles.json') ?? []) {
+    if (tile.unit) units.add(tile.unit);
+    if (!ar.economyTiles?.[tile.indicator]?.label) fail(where, `"economyTiles" is missing a label for "${tile.indicator}"`);
+    if (tile.note && !ar.economyTiles?.[tile.indicator]?.note) fail(where, `"economyTiles" is missing a note for "${tile.indicator}"`);
+  }
+  for (const reading of readJson('config/snapshot-readings.json') ?? []) {
+    if (reading.unit) units.add(reading.unit);
+    need('snapshotReadings', reading.key);
+  }
+  units.forEach((unit) => need('units', unit, `the unit "${unit}"`));
+  for (const figure of headlineFigures) {
+    const text = ar.headlineFigures?.[figure.chapter];
+    if (!text?.label || !text?.caption) fail(where, `"headlineFigures" needs a label and caption for "${figure.chapter}"`);
+  }
+}
 
 // ---- Report ----------------------------------------------------------------
 if (errors.length) {

@@ -1,7 +1,8 @@
 import { forwardRef, useState } from 'react';
 import { BASELINE_YEAR } from '../../constants/settings.js';
 import { useOpenChart, useYear } from '../../context/PageContext.jsx';
-import { formatAmount, formatAmountParts, percentChange, signed } from '../../lib/format.js';
+import { configText, t } from '../../i18n/index.js';
+import { formatAmount, formatAmountParts, formatPercent, percentChange } from '../../lib/format.js';
 import Icon from '../Icon.jsx';
 
 const ICON_COUNT = 10; // ten lit icons = the indicator's all-time peak
@@ -10,11 +11,14 @@ const OPEN_DELAY_MS = 180; // let the ripple start before the chart pops up
 
 /** "−40% vs 2018" badge text and its colour class, for the chosen year. */
 function baselineBadge(value, year, baselineValue) {
-  if (year === BASELINE_YEAR) return { text: 'baseline year', className: '' };
+  if (year === BASELINE_YEAR) return { text: t('tile.baseline'), className: '' };
   if (value == null) return { text: '', className: '' };
   const change = percentChange(value, baselineValue);
   if (change == null) return { text: '', className: '' };
-  return { text: `${signed(change)}% vs ${BASELINE_YEAR}`, className: change < 0 ? 'is-down' : 'is-up' };
+  return {
+    text: t('common.vsYear', { change: formatPercent(change, { signed: true }), year: BASELINE_YEAR }),
+    className: change < 0 ? 'is-down' : 'is-up',
+  };
 }
 
 /**
@@ -48,7 +52,7 @@ const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
 
   return (
     <button ref={ref} className="tile" onClick={handleClick}>
-      <h3>{tile.label}</h3>
+      <h3>{configText('economyTiles', tile.id, 'label', tile.label)}</h3>
 
       <div className="tile-icons">
         {Array.from({ length: ICON_COUNT }, (_, i) => (
@@ -63,7 +67,7 @@ const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
 
       <div className="tile-value">
         {value == null ? (
-          <span className="no-data">No data for {year}</span>
+          <span className="no-data">{t('common.noDataFor', { year })}</span>
         ) : (
           <>
             {formatAmountParts(value, tile.unit).number}
@@ -74,10 +78,10 @@ const IndicatorTile = forwardRef(function IndicatorTile({ tile }, ref) {
 
       <span className={`change-badge ${badge.className}`}>{badge.text}</span>
       <span className="note">
-        Peak {formatAmount(tile.peak, tile.unit)} in {tile.peakYear}
-        {tile.note ? ` · ${tile.note}` : ''}
+        {t('tile.peak', { value: formatAmount(tile.peak, tile.unit), year: tile.peakYear })}
+        {tile.note ? ` · ${configText('economyTiles', tile.id, 'note', tile.note)}` : ''}
       </span>
-      <span className="tile-link">Open chart →</span>
+      <span className="tile-link">{t('tile.open')}</span>
 
       {ripples.map((r) => (
         <i key={r.id} className="tile-ripple" style={{ width: r.size, height: r.size, left: r.left, top: r.top }} />

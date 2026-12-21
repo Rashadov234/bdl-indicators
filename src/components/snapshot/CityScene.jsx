@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { t } from '../../i18n/index.js';
 import { ICON_PATHS } from '../../constants/icons.js';
 import { useChart } from '../../context/PageContext.jsx';
 import { buildCityLayout, CONTAINER_COLORS } from '../../lib/cityLayout.js';
@@ -55,7 +56,7 @@ export default function CityScene({ lightsShare, planesShare, shipsShare, cranes
       ref={sceneRef}
       className={`city-scene${isPaused ? ' is-paused' : ''}`}
       role="img"
-      aria-label="City scene: lit windows, planes, ships and cranes follow the readings for the chosen year"
+      aria-label={t('snapshot.cityLabel')}
     >
       <svg className="city-layer" viewBox={VIEW_BOX} aria-hidden="true">
         <circle cx="1080" cy="44" r="40" fill="#ffd76a" opacity=".25" />

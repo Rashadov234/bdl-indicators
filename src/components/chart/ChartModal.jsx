@@ -3,13 +3,17 @@ import { seriesColor } from '../../constants/settings.js';
 import { useChart } from '../../context/PageContext.jsx';
 import { INDICATORS_BY_ID, SECTIONS } from '../../data/indicators.js';
 import { describeRates, lbpBillionsToUsdBillions, rateChangeMonths } from '../../lib/currency.js';
-import { formatAmount, formatUsdBillions, percentChange, signed } from '../../lib/format.js';
+import { indicatorTitle, joinList, locale, sectionLabel, seriesName, t } from '../../i18n/index.js';
+import { formatAmount, formatPercent, formatUsdBillions, percentChange } from '../../lib/format.js';
 import LineChart from './LineChart.jsx';
 
 const CLOSE_ANIMATION_MS = 300;
 const ALL_YEARS = 'all';
-const GRANULARITY_LABELS = { year: 'Yearly', month: 'Monthly', week: 'Weekly' };
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const GRANULARITY_KEYS = { year: 'chart.yearly', month: 'chart.monthly', week: 'chart.weekly' };
+
+/** Short month name in the current language: "Jan" / "كانون الثاني" (month 1–12). */
+const monthName = (month) =>
+  new Date(Date.UTC(2000, month - 1, 15)).toLocaleDateString(locale(), { month: 'short', timeZone: 'UTC' });
 
 /** Fresh view settings for an indicator: first variant, all years, lira, every series on. */
 function defaultView(indicator) {
@@ -118,7 +122,9 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
   const isDetailed = variant.granularity !== 'year'; // monthly or weekly
   const canShowUsd = Boolean(indicator.usdConvertible);
   const inUsd = view.inUsd;
-  const sectionLabel = SECTIONS.find((section) => section.id === indicator.section)?.label ?? '';
+  const section = SECTIONS.find((s) => s.id === indicator.section);
+  const sectionName = section ? sectionLabel(section.id, section.label) : '';
+  const seriesNames = variant.series.map(seriesName);
 
   const years = isDetailed ? [...new Set(variant.rows.map((row) => row[0].slice(0, 4)))] : [];
   const showsOneYear = isDetailed && view.year !== ALL_YEARS;
@@ -133,8 +139,8 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
   /** "Jan" (or "17 Jul" for weekly) inside one year; "YYYY-MM" across all years. */
   const labelOf = (period) => {
     if (showsOneYear) {
-      const monthName = MONTH_NAMES[Number(period.slice(5, 7)) - 1];
-      return period.length > 7 ? `${Number(period.slice(8))} ${monthName}` : monthName;
+      const month = monthName(Number(period.slice(5, 7)));
+      return period.length > 7 ? `${Number(period.slice(8))} ${month}` : month;
     }
     return period.length > 7 ? period.slice(0, 7) : period;
   };
@@ -143,10 +149,10 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
     <>
       <div className="chart-header">
         <div>
-          <div className="note">{sectionLabel}</div>
-          <h2 id="chart-title">{indicator.title}</h2>
+          <div className="note">{sectionName}</div>
+          <h2 id="chart-title">{indicatorTitle(indicator)}</h2>
         </div>
-        <button ref={closeButtonRef} className="close-button" aria-label="Close" onClick={onClose}>
+        <button ref={closeButtonRef} className="close-button" aria-label={t('chart.close')} onClick={onClose}>
           ×
         </button>
       </div>
@@ -158,14 +164,14 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
             className={`pill${i === view.variantIndex ? ' is-active' : ''}`}
             onClick={() => selectVariant(i)}
           >
-            {GRANULARITY_LABELS[v.granularity]}
+            {t(GRANULARITY_KEYS[v.granularity])}
           </button>
         ))}
         {canShowUsd && (
           <>
             <span className="chart-controls-divider" />
             <button className={`pill${inUsd ? ' is-active' : ''}`} onClick={() => updateView({ inUsd: !inUsd })}>
-              In US dollars
+              {t('chart.inUsd')}
             </button>
           </>
         )}
@@ -173,9 +179,9 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
 
       {isDetailed && (
         <div className="year-picker">
-          <label htmlFor="chart-year">Year</label>
+          <label htmlFor="chart-year">{t('chart.year')}</label>
           <select id="chart-year" value={view.year} onChange={(event) => updateView({ year: event.target.value })}>
-            <option value={ALL_YEARS}>All years</option>
+            <option value={ALL_YEARS}>{t('chart.allYears')}</option>
             {years.map((year) => (
               <option key={year} value={year}>
                 {year}
@@ -188,7 +194,7 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
       {/* Legend (only for multi-series charts; the empty row keeps the spacing) */}
       <div className="chart-legend">
         {variant.series.length > 1 &&
-          variant.series.map((name, i) => (
+          seriesNames.map((name, i) => (
             <button key={name} className={view.visible[i] ? '' : 'is-off'} onClick={() => toggleSeries(i)}>
               <span className="legend-dot" style={{ background: seriesColor(i) }} />
               {name}
@@ -198,7 +204,7 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
 
       <LineChart
         rows={rows}
-        seriesNames={variant.series}
+        seriesNames={seriesNames}
         visibleSeries={visibleSeries}
         valueOf={valueOf}
         inUsd={inUsd}
@@ -212,6 +218,7 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
         rows={rows}
         variant={variant}
         seriesIndex={visibleSeries[0]}
+        seriesNames={seriesNames}
         valueOf={valueOf}
         inUsd={inUsd}
       />
@@ -219,8 +226,8 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
       {canShowUsd && (
         <p className="note">
           {inUsd
-            ? `Dollar values divide lira by the official rate in force (${describeRates()}).`
-            : `Lira values jump in ${rateChangeMonths().join(' and ')} when BDL revalued at new official rates — try “In US dollars”.`}
+            ? t('chart.usdNote', { rates: describeRates() })
+            : t('chart.liraNote', { months: joinList(rateChangeMonths()) })}
         </p>
       )}
     </>
@@ -228,20 +235,22 @@ const ChartContent = memo(function ChartContent({ indicator, onClose, closeButto
 });
 
 /** Peak, low, latest and total change for the first visible series. */
-function ChartStats({ rows, variant, seriesIndex, valueOf, inUsd }) {
+function ChartStats({ rows, variant, seriesIndex, seriesNames, valueOf, inUsd }) {
   const values = rows.map((row) => valueOf(row, seriesIndex));
   const peak = Math.max(...values);
   const low = Math.min(...values);
   const latest = values[values.length - 1];
   const format = (value) => (inUsd ? formatUsdBillions(value) : formatAmount(value, variant.unit));
-  const change = values[0] ? `${signed(percentChange(latest, values[0]), { grouped: true })}%` : '—';
-  const seriesSuffix = variant.series.length > 1 ? ` · ${variant.series[seriesIndex]}` : '';
+  const change = values[0]
+    ? formatPercent(percentChange(latest, values[0]), { signed: true, grouped: true })
+    : '—';
+  const seriesSuffix = seriesNames.length > 1 ? ` · ${seriesNames[seriesIndex]}` : '';
 
   const stats = [
-    [`Peak · ${rows[values.indexOf(peak)][0]}`, format(peak)],
-    [`Low · ${rows[values.indexOf(low)][0]}`, format(low)],
-    [`Latest · ${rows[rows.length - 1][0]}`, format(latest)],
-    [`Change since ${rows[0][0]}`, change],
+    [t('chart.peak', { period: rows[values.indexOf(peak)][0] }), format(peak)],
+    [t('chart.low', { period: rows[values.indexOf(low)][0] }), format(low)],
+    [t('chart.latest', { period: rows[rows.length - 1][0] }), format(latest)],
+    [t('chart.changeSince', { period: rows[0][0] }), change],
   ];
 
   return (

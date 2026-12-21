@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 /**
  * Icons of the section links: 24x24 stroke paths, drawn like the reference
  * site's icons (round line ends, no fill).
@@ -15,11 +17,10 @@ const ICONS = {
  * A row of links, each a title with an accent bar and a round icon below it.
  * Clicking one smoothly scrolls the page to the element with id `target`.
  *
- *   links – [{ title, target, icon }], icon a key of ICONS
+ *   links – [{ titleKey, target, icon }]: titleKey a key of src/i18n/en.js, icon a key of ICONS
  *
- * They are buttons, not <a href="#...">: the URL hash names the page, so
- * changing it would switch pages. The row has at least three columns, so a
- * single link sits in the middle.
+ * They are buttons that scroll, so the URL stays the page's own. The row has
+ * at least three columns, so a single link sits in the middle.
  */
 export default function SectionLinks({ links }) {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -27,12 +28,12 @@ export default function SectionLinks({ links }) {
   return (
     <nav
       className="section-links"
-      aria-label="On this page"
+      aria-label={t('nav.onThisPage')}
       style={{ '--columns': Math.max(links.length, 3) }}
     >
       {links.map((link) => (
         <button key={link.target} className="section-link" onClick={() => scrollTo(link.target)}>
-          <span className="section-link-title">{link.title}</span>
+          <span className="section-link-title">{t(link.titleKey)}</span>
           <span className="section-link-icon" aria-hidden="true">
             <svg
               width="22"

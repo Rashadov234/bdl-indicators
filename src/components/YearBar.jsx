@@ -1,5 +1,6 @@
 import { FIRST_YEAR, LAST_YEAR } from '../constants/settings.js';
 import { useSliderYear, useYear } from '../context/PageContext.jsx';
+import { t } from '../i18n/index.js';
 import { YEAR_BAR_ID } from '../lib/scroll.js';
 
 const PLAY_ICON = 'M7 4l13 8-13 8z';
@@ -14,7 +15,7 @@ export default function YearBar() {
     <nav className="year-bar" id={YEAR_BAR_ID}>
       <div className="container">
         <div className="year-control">
-          <button className="play-button" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play years'}>
+          <button className="play-button" onClick={togglePlay} aria-label={isPlaying ? t('year.pause') : t('year.play')}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d={isPlaying ? PAUSE_ICON : PLAY_ICON} />
             </svg>
@@ -23,12 +24,14 @@ export default function YearBar() {
           <output key={year} className="bump">
             {year}
           </output>
+          {/* Time runs left to right in both languages, like the charts */}
           <input
+            dir="ltr"
             type="range"
             min={FIRST_YEAR}
             max={LAST_YEAR}
             value={year}
-            aria-label="Year"
+            aria-label={t('year.label')}
             onChange={(event) => setYear(Number(event.target.value))}
           />
         </div>
