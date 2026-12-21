@@ -2,6 +2,7 @@
    One file per part of the page, in the order the parts appear. */
 @import './base.css';
 @import './hero.css';
+@import './breadcrumbs.css';
 @import './snapshot.css';
 @import './year-bar.css';
 @import './chapters.css';

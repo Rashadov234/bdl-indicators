@@ -44,18 +44,18 @@ Main page: Real economy (/, opens first)
   Real economy     ten pictogram tiles
 
 Sub page: Fuel prices (#fuel)
-  ← Real economy   link back to the main page (no banner on sub pages)
+  Breadcrumbs      "← Back" + "Lebanon's economy, as BDL counts it › Fuel prices" (no banner)
   At the pump      rolling price display, weekly-notice slider, year-end bars
                    (no year bar: the card has its own weekly slider)
 
 Sub page: Bank deposits (#banks)
+  Breadcrumbs      "← Back" + main page › Bank deposits
   YearBar
-  ← Real economy   link back to the main page (no banner on sub pages)
   Bank deposits    100-coin waffle of deposits
 
 Sub page: BDL balance sheet (#balance-sheet)
+  Breadcrumbs      "← Back" + main page › BDL balance sheet
   YearBar
-  ← Real economy   link back to the main page (no banner on sub pages)
   BDL balance sheet  balance scale, cash race, gold bars, loans and deposits cards
 
 ChartModal         chart pop-up on every page, opened from almost anything clickable
@@ -95,8 +95,10 @@ src/
 
   components/
     Hero.jsx                  Main page banner: title on the left, a card per sub page on the
-                              right (figures computed from JSON, "Open page" button). Sub pages
-                              have no banner, only a "← Real economy" link (App.jsx).
+                              right (figures computed from JSON, "Open page" button).
+    Breadcrumbs.jsx           Sub pages' top bar instead of the banner: "← Back" to the main page and
+                              "<main page title> › <page>". The main page is named in full, not "Home"
+                              (on the host website "Home" is another page).
     snapshot/
       Snapshot.jsx            "Snapshot for <year>": city scene + reading cards
       CityScene.jsx           City drawing: lit windows, planes, ships and cranes follow the data.
@@ -305,7 +307,7 @@ The code that applies them is `selectValue()` in `src/lib/selectors.js`.
 ```
 
 - `chapter`: the page the card links to. The cards are the links between pages, so every chapter in `settings.json` needs exactly one card (`npm run check-data` checks this).
-- `label`: the card's title, which is also the page's name (on the main page's card; the main page's label is also the sub pages' "← Real economy" link).
+- `label`: the card's title, which is also the page's name (on the main page's banner card and as the last step of a sub page's breadcrumbs).
 - `kind: "change"`: shows the % change of `value` between years `from` and `to`.
 - `kind: "gap"`: shows `value` minus `minus` (another selector) for `year`, in dollars.
 - Years can be a number (`2018`), `"first"` or `"latest"`. With `"latest"`, the figure updates by itself when a year is added.

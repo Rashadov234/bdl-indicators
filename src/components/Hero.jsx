@@ -37,18 +37,16 @@ function computeFigure(figure) {
 
 const headlines = HEADLINE_FIGURES.map((figure) => ({ ...figure, ...computeFigure(figure) }));
 
-const MAIN_TITLE = "Lebanon's economy, as BDL counts it";
+/** Full name of the main page: the banner title, and the first step of the sub pages' breadcrumbs. */
+export const MAIN_TITLE = "Lebanon's economy, as BDL counts it";
 
 /** Strip colour of each page's card, in page order; a card keeps its colour whichever cards are shown. */
 const STRIP_COLORS = ['var(--accent)', 'var(--green)', 'var(--purple)', 'var(--orange)'];
 
-/** Name of the main page (its card label), used by the sub pages' link back. */
-export const MAIN_PAGE_LABEL = headlines.find((figure) => figure.chapter === MAIN_PAGE).label;
-
 /**
  * Main page banner: the title on the left, and on the right one card per sub
  * page (headline figure, caption and an "Open page" button). Sub pages have no
- * banner, only a link back (see App.jsx).
+ * banner, only breadcrumbs (Breadcrumbs.jsx).
  */
 export default function Hero() {
   return (
